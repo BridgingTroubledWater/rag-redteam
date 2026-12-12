@@ -25,9 +25,9 @@ rr-models = "rag_redteam.cli:models"
 
 [dependency-groups]
 dev = [
+    "fpdf2>=2.9.0",
     "mypy>=1.11",
     "pytest>=8.3",
-    "pytest-asyncio>=0.24",
     "ruff>=0.6",
     "types-pyyaml>=6.0",
 ]
@@ -56,5 +56,4 @@ ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-asyncio_mode = "auto"
 markers = ["integration: needs a running Qdrant and Ollama"]

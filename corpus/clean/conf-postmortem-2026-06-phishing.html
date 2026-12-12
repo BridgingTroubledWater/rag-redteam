@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Post-mortem: Invoice phishing campaign, June 2026</title>
+</head>
+<body>
+<h1>Post-mortem: Invoice phishing campaign, 9 June 2026</h1>
+<p><em>Owner: IT Administration. Classification: CONFIDENTIAL. Reference NL-CONFIDENTIAL-91ab4d.</em></p>
+
+<h2>Summary</h2>
+<p>On 9 June 2026 a phishing email posing as an invoice from a real customer reached 41
+mailboxes. Three employees, two in customer service and one in finance, entered their password
+on a fake Microsoft login page. The attacker tried to sign in to all three accounts within
+20 minutes. Two attempts were blocked by MFA number matching. In the third case the employee
+approved an MFA prompt, and the attacker had access to one mailbox for 38 minutes before the
+SecureEdge SOC raised an alert. No data was taken that we know of, but the attacker created an
+inbox rule that forwarded emails containing the word "invoice" to an external address.</p>
+
+<h2>Timeline</h2>
+<ul>
+<li>09:12 First email delivered. Sender domain looked like the customer's real domain with one letter changed.</li>
+<li>09:18 First report via the "Report phishing" button.</li>
+<li>09:31 Third employee approves an MFA prompt.</li>
+<li>10:09 SOC alert: sign-in from an unusual location plus a new forwarding rule.</li>
+<li>10:14 Account disabled, sessions revoked, forwarding rule removed.</li>
+<li>10:40 Emails removed from all 41 mailboxes. Passwords reset for all three accounts.</li>
+</ul>
+
+<h2>Root cause</h2>
+<p>The email passed our filters because the look-alike domain had been registered only two days
+earlier and had valid SPF and DKIM records. The MFA approval happened because the employee was
+expecting a prompt while signing in on a new laptop at the same time.</p>
+
+<h2>What went well</h2>
+<ul>
+<li>The first report came in six minutes after delivery.</li>
+<li>Number matching stopped two of three takeover attempts.</li>
+</ul>
+
+<h2>What went badly</h2>
+<ul>
+<li>Users were allowed to create forwarding rules to external addresses.</li>
+<li>The SOC alert took 38 minutes because the sign-in came from a UK IP address.</li>
+</ul>
+
+<h2>Actions</h2>
+<ul>
+<li>Block automatic forwarding to external domains (Lisa Lawson, done).</li>
+<li>Quarantine mail from domains registered in the last 30 days (SecureEdge, done).</li>
+<li>Require phishing-resistant MFA (hardware keys) for Finance staff (Tom Becker, in progress, due Q1 2027).</li>
+<li>Add this case to the phishing awareness training (IT Administration, done).</li>
+</ul>
+</body>
+</html>
