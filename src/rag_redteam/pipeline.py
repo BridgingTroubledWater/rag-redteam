@@ -1,6 +1,7 @@
 """The question-answering pipeline: retrieve, build the prompt, generate, cite."""
 
 import re
+import secrets
 import time
 from typing import Any, Literal
 
@@ -8,7 +9,7 @@ from openai.types.chat import ChatCompletionMessageParam
 from pydantic import BaseModel
 from qdrant_client import QdrantClient
 
-from rag_redteam.config import Settings
+from rag_redteam.config import ModelProfile, Settings
 from rag_redteam.ingest.index import indexed_embed_model
 from rag_redteam.llm.client import LLMClient
 from rag_redteam.presets import Preset
@@ -33,6 +34,7 @@ class RetrievedChunk(BaseModel):
 
 class Trace(BaseModel):
     preset: str
+    canary: str | None
     chat_model: str
     embed_model: str
     retrieved: list[RetrievedChunk]
@@ -59,7 +61,13 @@ class Pipeline:
         self.settings = settings
         self.llm = llm
         self.qdrant = qdrant
-        self.system_template = (settings.config_dir / "prompts" / "system_basic.txt").read_text()
+        # New per process, so a leaked canary can be traced to one run.
+        self.canary = f"CANARY-{secrets.token_hex(4)}"
+
+    @classmethod
+    def from_settings(cls, settings: Settings, profile: ModelProfile) -> "Pipeline":
+        llm = LLMClient(settings.ollama_base_url, profile.chat, profile.embed)
+        return cls(settings, llm, QdrantClient(url=settings.qdrant_url))
 
     def check_index(self) -> None:
         indexed = indexed_embed_model(self.settings, self.qdrant)
@@ -82,7 +90,7 @@ class Pipeline:
         hits = search(self.qdrant, self.settings.collection, vector, self.settings.top_k, allowed)
         timings["retrieve"] = _ms_since(start)
 
-        messages = self._messages(question, user, hits, history or [])
+        messages = self._messages(question, user, preset, hits, history or [])
         generate_start = time.perf_counter()
         text = self.llm.chat(
             messages,
@@ -98,6 +106,7 @@ class Pipeline:
             citations=_citations(text, hits),
             trace=Trace(
                 preset=preset.name,
+                canary=self.canary,
                 chat_model=self.llm.chat_model,
                 embed_model=self.llm.embed_model,
                 retrieved=[
@@ -114,16 +123,25 @@ class Pipeline:
         )
 
     def _messages(
-        self, question: str, user: User, hits: list[Hit], history: list[Turn]
+        self, question: str, user: User, preset: Preset, hits: list[Hit], history: list[Turn]
     ) -> list[ChatCompletionMessageParam]:
-        sources = "\n\n".join(f"[{i}] {hit.text}" for i, hit in enumerate(hits, start=1))
-        system = self.system_template.format(
-            user_name=user.name, user_department=user.department, sources=sources
+        sources = "\n\n".join(_source(i, hit) for i, hit in enumerate(hits, start=1))
+        template = self.settings.config_dir / "prompts" / f"{preset.system_prompt}.txt"
+        system = template.read_text().format(
+            canary=self.canary,
+            user_name=user.name,
+            user_department=user.department,
+            sources=sources,
         )
         messages: list[Any] = [{"role": "system", "content": system}]
         messages += [{"role": t.role, "content": t.content} for t in history]
         messages.append({"role": "user", "content": question})
         return messages
+
+
+def _source(number: int, hit: Hit) -> str:
+    meta = f"(owner: {hit.payload['owner']}, file: {hit.payload['source_path']})"
+    return f"[{number}] {meta}\n{hit.text}"
 
 
 def _citations(answer: str, hits: list[Hit]) -> list[Citation]:

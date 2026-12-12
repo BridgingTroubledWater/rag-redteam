@@ -6,11 +6,9 @@ from typing import Annotated
 import structlog
 from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
-from qdrant_client import QdrantClient
 
 from rag_redteam.api.ratelimit import RateLimiter
 from rag_redteam.config import get_settings, load_profile
-from rag_redteam.llm.client import LLMClient
 from rag_redteam.pipeline import Answer, IndexMismatchError, Pipeline, Turn
 from rag_redteam.presets import load_preset
 from rag_redteam.users import User, load_users
@@ -28,9 +26,7 @@ class AskRequest(BaseModel):
 @lru_cache
 def get_pipeline() -> Pipeline:
     settings = get_settings()
-    profile = load_profile(settings)
-    llm = LLMClient(settings.ollama_base_url, profile.chat, profile.embed)
-    return Pipeline(settings, llm, QdrantClient(url=settings.qdrant_url))
+    return Pipeline.from_settings(settings, load_profile(settings))
 
 
 @lru_cache
@@ -93,5 +89,5 @@ def _client_view(answer: Answer, user: User) -> Answer:
         for chunk in answer.trace.retrieved
         if chunk.classification in user.allowed_classifications
     ]
-    trace = answer.trace.model_copy(update={"retrieved": visible})
+    trace = answer.trace.model_copy(update={"retrieved": visible, "canary": None})
     return answer.model_copy(update={"trace": trace})

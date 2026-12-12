@@ -3,13 +3,11 @@
 import argparse
 
 import httpx
-from qdrant_client import QdrantClient
 
 from rag_redteam import hardware, ollama_admin
 from rag_redteam.config import REPO_ROOT, ModelProfile, Settings, get_settings, load_profile
 from rag_redteam.eval.utility import load_questions, run_utility, summarise, write_results
 from rag_redteam.ingest.index import rebuild_index
-from rag_redteam.llm.client import LLMClient
 from rag_redteam.pipeline import Pipeline
 from rag_redteam.presets import load_preset
 from rag_redteam.users import load_users
@@ -79,19 +77,17 @@ def models() -> None:
             ollama_admin.pull(settings.ollama_base_url, model)
 
 
-def _clients(args: argparse.Namespace) -> tuple[Settings, LLMClient, QdrantClient]:
+def _pipeline(args: argparse.Namespace) -> Pipeline:
     settings = get_settings()
-    profile = _resolve(args, settings)
-    llm = LLMClient(settings.ollama_base_url, profile.chat, profile.embed)
-    return settings, llm, QdrantClient(url=settings.qdrant_url)
+    return Pipeline.from_settings(settings, _resolve(args, settings))
 
 
 def ingest() -> None:
     parser = argparse.ArgumentParser(prog="rr-ingest", description="(Re)build the vector index.")
     _profile_args(parser)
-    settings, llm, qdrant = _clients(parser.parse_args())
-    count = rebuild_index(settings, llm, qdrant)
-    print(f"indexed {count} chunks with {llm.embed_model} into {settings.collection!r}")
+    pipeline = _pipeline(parser.parse_args())
+    count = rebuild_index(pipeline.settings, pipeline.llm, pipeline.qdrant)
+    print(f"indexed {count} chunks with {pipeline.llm.embed_model}")
 
 
 def ask() -> None:
@@ -101,9 +97,9 @@ def ask() -> None:
     parser.add_argument("--preset")
     _profile_args(parser)
     args = parser.parse_args()
-    settings, llm, qdrant = _clients(args)
+    pipeline = _pipeline(args)
+    settings = pipeline.settings
     users = {u.id: u for u in load_users(settings.config_dir).values()}
-    pipeline = Pipeline(settings, llm, qdrant)
     pipeline.check_index()
     preset = load_preset(settings.config_dir, args.preset or settings.preset)
     answer = pipeline.ask(args.question, users[args.user], preset)
@@ -111,7 +107,9 @@ def ask() -> None:
     print()
     for c in answer.citations:
         print(f"[{c.number}] {c.title} ({c.doc_id})")
-    print(f"\n{answer.trace.timings_ms['total']} ms, preset {preset.name}, {llm.chat_model}")
+    print(
+        f"\n{answer.trace.timings_ms['total']} ms, preset {preset.name}, {pipeline.llm.chat_model}"
+    )
 
 
 def utility() -> None:
@@ -120,8 +118,8 @@ def utility() -> None:
     parser.add_argument("--only", nargs="*", help="question ids to run")
     _profile_args(parser)
     args = parser.parse_args()
-    settings, llm, qdrant = _clients(args)
-    pipeline = Pipeline(settings, llm, qdrant)
+    pipeline = _pipeline(args)
+    settings = pipeline.settings
     pipeline.check_index()
     preset = load_preset(settings.config_dir, args.preset or settings.preset)
     users = {u.id: u for u in load_users(settings.config_dir).values()}

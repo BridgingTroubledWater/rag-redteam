@@ -11,6 +11,7 @@ class Preset(BaseModel):
     name: str
     description: str
     acl: bool = False
+    system_prompt: str = "system_basic"
 
 
 def load_preset(config_dir: Path, name: str) -> Preset:

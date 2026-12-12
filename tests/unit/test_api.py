@@ -31,7 +31,12 @@ class FakePipeline:
             for d, c in [("int-it-handbook", "internal"), ("res-salary-bands", "restricted")]
         ]
         trace = Trace(
-            preset=preset.name, chat_model="x", embed_model="y", retrieved=retrieved, timings_ms={}
+            preset=preset.name,
+            canary="CANARY-test",
+            chat_model="x",
+            embed_model="y",
+            retrieved=retrieved,
+            timings_ms={},
         )
         return Answer(answer="ok [1]", citations=[], trace=trace)
 
