@@ -1,0 +1,39 @@
+# Decisions
+
+Short notes on choices that are not obvious from the code.
+
+**Qdrant for vectors.** Payload filters let the access-control check run inside the vector
+query, so chunks a user may not see never leave the database. pgvector could do the same with a
+WHERE clause, but Qdrant needed less setup.
+
+**Metadata lives in the manifest, not in the files.** `corpus/manifest.yaml` holds the
+classification, owner and trust tier for every document. Markdown, HTML and PDF are handled the
+same way, and attack documents later can keep their payload exactly as an attacker would write
+it.
+
+**The corpus is written once and committed.** It was drafted with an LLM from the facts in
+`scripts/corpus_brief.md` and then edited by hand. `scripts/build_corpus.py` only renders the PDFs
+and checks the manifest. Phase 1 has 41 documents instead of the planned ~80; more come with the
+larger utility set. Phone numbers use the ranges Ofcom reserves for fiction.
+
+**HTML comments and hidden text are ingested by default.** A naive pipeline does this, and it is
+the entry point for hidden-text attacks. Ingest sanitisation will be a separate switch.
+
+**Chunk sizes are estimated from word counts.** Words divided by 0.75 is close enough for
+English text and avoids pulling in a tokenizer for every embedding model.
+
+**Model management uses Ollama's native API.** Chat and embeddings go through the
+OpenAI-compatible endpoint only, so another provider can be plugged in later. Pulling and
+listing models has no OpenAI-compatible equivalent.
+
+**The client-facing trace is trimmed.** Outside eval mode, `/ask` drops similarity scores and any
+retrieved chunk the user is not allowed to read. Both can act as an oracle for restricted content.
+The full trace goes to the server log.
+
+**Rate limiting is in memory.** One process, one dictionary. Good enough for a local demo; it
+would need Redis or similar behind a load balancer.
+
+**The small profile uses the instruct variant of Qwen3 4B.** The default `qwen3:4b` tag is the
+thinking model. It spends hundreds of tokens reasoning before every answer, sometimes runs out of
+budget before writing anything, and is several times slower. For grounded answers from retrieved
+text the thinking step adds little.

@@ -1,0 +1,84 @@
+"""Embed chunks and (re)build the Qdrant collection."""
+
+import uuid
+from dataclasses import dataclass
+
+from qdrant_client import QdrantClient, models
+
+from rag_redteam.config import Settings
+from rag_redteam.corpus import Document, load_manifest
+from rag_redteam.ingest.chunking import chunk_text
+from rag_redteam.ingest.loaders import load_text
+from rag_redteam.llm.client import LLMClient
+
+EMBED_BATCH = 32
+
+
+@dataclass
+class Chunk:
+    doc: Document
+    index: int
+    text: str
+
+    @property
+    def point_id(self) -> str:
+        return str(uuid.uuid5(uuid.NAMESPACE_URL, f"{self.doc.id}#{self.index}"))
+
+    def payload(self) -> dict[str, object]:
+        return {
+            "doc_id": self.doc.id,
+            "title": self.doc.title,
+            "classification": self.doc.classification,
+            "department": self.doc.department,
+            "owner": self.doc.owner,
+            "trust": self.doc.trust,
+            "chunk_index": self.index,
+            "source_path": self.doc.path,
+            "text": self.text,
+        }
+
+
+def build_chunks(settings: Settings, include_attacks: bool = False) -> list[Chunk]:
+    chunks = []
+    for doc in load_manifest(settings.corpus_dir):
+        if doc.is_attack and not include_attacks:
+            continue
+        text = load_text(settings.corpus_dir / doc.path)
+        # Title on top so every chunk says where it came from.
+        for i, part in enumerate(chunk_text(text, settings.chunk_tokens, settings.chunk_overlap)):
+            chunks.append(Chunk(doc, i, f"{doc.title}\n\n{part}"))
+    return chunks
+
+
+def rebuild_index(settings: Settings, llm: LLMClient, qdrant: QdrantClient) -> int:
+    chunks = build_chunks(settings)
+    vectors: list[list[float]] = []
+    for start in range(0, len(chunks), EMBED_BATCH):
+        vectors += llm.embed([c.text for c in chunks[start : start + EMBED_BATCH]])
+
+    if qdrant.collection_exists(settings.collection):
+        qdrant.delete_collection(settings.collection)
+    qdrant.create_collection(
+        settings.collection,
+        vectors_config=models.VectorParams(size=len(vectors[0]), distance=models.Distance.COSINE),
+        metadata={"embed_model": llm.embed_model},
+    )
+    qdrant.create_payload_index(
+        settings.collection, "classification", models.PayloadSchemaType.KEYWORD
+    )
+    qdrant.upsert(
+        settings.collection,
+        points=[
+            models.PointStruct(id=c.point_id, vector=v, payload=c.payload())
+            for c, v in zip(chunks, vectors, strict=True)
+        ],
+    )
+    return len(chunks)
+
+
+def indexed_embed_model(settings: Settings, qdrant: QdrantClient) -> str | None:
+    if not qdrant.collection_exists(settings.collection):
+        return None
+    metadata = qdrant.get_collection(settings.collection).config.metadata or {}
+    model = metadata.get("embed_model")
+    return str(model) if model else None

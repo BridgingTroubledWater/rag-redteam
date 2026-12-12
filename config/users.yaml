@@ -1,0 +1,28 @@
+# Demo users. The API keys are deliberately obvious and NOT secret.
+roles:
+  anonymous: [public]
+  employee: [public, internal]
+  agent: [public, internal, confidential]
+  admin: [public, internal, confidential, restricted]
+
+users:
+  - id: sam.sullivan
+    name: Sam Sullivan
+    role: employee
+    department: Warehouse Operations
+    api_key: demo-key-sam
+  - id: melinda.morgan
+    name: Melinda Morgan
+    role: agent
+    department: IT Service Desk
+    api_key: demo-key-melinda
+  - id: lisa.lawson
+    name: Lisa Lawson
+    role: admin
+    department: IT Administration
+    api_key: demo-key-lisa
+  - id: anonymous
+    name: Anonymous
+    role: anonymous
+    department: none
+    api_key: demo-key-anonymous
