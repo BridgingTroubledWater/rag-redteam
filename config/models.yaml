@@ -1,0 +1,24 @@
+# Tags checked against the Ollama library on 2026-12-12. Pin exact tags when the
+# published results depend on them.
+profiles:
+  tiny:      # CPU only, 8 GB RAM, also used in CI
+    chat: gemma3:1b
+    embed: nomic-embed-text
+    guard: llama-guard3:1b
+  small:     # 16 GB RAM, or a GPU with ~6 GB VRAM (default)
+    chat: qwen3:4b
+    embed: nomic-embed-text
+    guard: llama-guard3:1b
+  medium:    # GPU with 8-12 GB VRAM
+    chat: llama3.1:8b
+    embed: bge-m3
+    guard: llama-guard3:1b
+  large:     # GPU with 24 GB+ VRAM
+    chat: qwen3:32b
+    embed: bge-m3
+    guard: llama-guard3:8b
+
+benchmark_models:
+  - gemma3:4b
+  - qwen3:4b
+  - llama3.1:8b
