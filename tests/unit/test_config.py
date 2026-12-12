@@ -5,7 +5,7 @@ from rag_redteam.config import Settings, load_profile
 
 def test_default_profile_is_small() -> None:
     profile = load_profile(Settings(_env_file=None))
-    assert profile.chat == "qwen3:4b"
+    assert profile.chat == "qwen3:4b-instruct"
 
 
 def test_cli_override_beats_env() -> None:

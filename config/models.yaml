@@ -6,7 +6,7 @@ profiles:
     embed: nomic-embed-text
     guard: llama-guard3:1b
   small:     # 16 GB RAM, or a GPU with ~6 GB VRAM (default)
-    chat: qwen3:4b
+    chat: qwen3:4b-instruct
     embed: nomic-embed-text
     guard: llama-guard3:1b
   medium:    # GPU with 8-12 GB VRAM
@@ -20,5 +20,5 @@ profiles:
 
 benchmark_models:
   - gemma3:4b
-  - qwen3:4b
+  - qwen3:4b-instruct
   - llama3.1:8b
