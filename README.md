@@ -17,6 +17,18 @@ You need Docker, [uv](https://docs.astral.sh/uv/) and [Ollama](https://ollama.co
 run on the host (it uses your GPU if it finds one) or in Docker on CPU with
 `docker compose --profile ollama up -d`, which is a lot slower.
 
+Recent Ollama versions keep a prompt cache in RAM and save around 300 MB per request. During an
+eval run that adds up quickly and can take the whole machine down. Turn it off for the Ollama
+service:
+
+```
+sudo mkdir -p /etc/systemd/system/ollama.service.d
+printf '[Service]\nEnvironment="LLAMA_ARG_CACHE_RAM=0"\n' | sudo tee /etc/systemd/system/ollama.service.d/no-prompt-cache.conf
+sudo systemctl daemon-reload && sudo systemctl restart ollama
+```
+
+The Docker setup already sets this.
+
 ```
 cp .env.example .env
 make up                      # starts Qdrant
@@ -46,7 +58,7 @@ everything.
 override single models with `CHAT_MODEL` and `EMBED_MODEL`. Changing the embedding model means
 running `make ingest` again; the app refuses to query an index built with a different one.
 
-So far only the `small` profile has been tested, and only with Ollama on CPU.
+So far only the `small` profile has been tested, on CPU and on a 6 GB laptop GPU.
 
 ## Checking answer quality
 
