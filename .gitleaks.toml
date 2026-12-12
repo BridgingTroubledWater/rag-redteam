@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+# The demo API keys in config/users.yaml and the README are public on purpose.
+[allowlist]
+regexes = ['''demo-key-[a-z]+''']
