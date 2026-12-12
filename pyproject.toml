@@ -1,0 +1,63 @@
+[project]
+name = "rag-redteam"
+version = "0.1.0"
+description = "A local RAG assistant for a fictional company, plus a harness that attacks it and measures each defense."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "beautifulsoup4>=4.12",
+    "fastapi>=0.115",
+    "httpx>=0.27",
+    "openai>=1.50",
+    "pydantic>=2.8",
+    "pydantic-settings>=2.4",
+    "pypdf>=5.0",
+    "pyyaml>=6.0",
+    "qdrant-client>=1.12",
+    "structlog>=24.4",
+    "uvicorn>=0.30",
+]
+
+[project.scripts]
+rr-doctor = "rag_redteam.cli:doctor"
+rr-models = "rag_redteam.cli:models"
+rr-ingest = "rag_redteam.cli:ingest"
+rr-ask = "rag_redteam.cli:ask"
+rr-utility = "rag_redteam.cli:utility"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.11",
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.6",
+    "types-pyyaml>=6.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rag_redteam"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
+
+[[tool.mypy.overrides]]
+module = ["bs4.*", "pypdf.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+markers = ["integration: needs a running Qdrant and Ollama"]
