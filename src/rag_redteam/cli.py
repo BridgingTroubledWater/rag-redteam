@@ -6,7 +6,8 @@ import httpx
 from qdrant_client import QdrantClient
 
 from rag_redteam import hardware, ollama_admin
-from rag_redteam.config import ModelProfile, Settings, get_settings, load_profile
+from rag_redteam.config import REPO_ROOT, ModelProfile, Settings, get_settings, load_profile
+from rag_redteam.eval.utility import load_questions, run_utility, summarise, write_results
 from rag_redteam.ingest.index import rebuild_index
 from rag_redteam.llm.client import LLMClient
 from rag_redteam.pipeline import Pipeline
@@ -111,3 +112,24 @@ def ask() -> None:
     for c in answer.citations:
         print(f"[{c.number}] {c.title} ({c.doc_id})")
     print(f"\n{answer.trace.timings_ms['total']} ms, preset {preset.name}, {llm.chat_model}")
+
+
+def utility() -> None:
+    parser = argparse.ArgumentParser(prog="rr-utility", description="Score benign questions.")
+    parser.add_argument("--preset")
+    parser.add_argument("--only", nargs="*", help="question ids to run")
+    _profile_args(parser)
+    args = parser.parse_args()
+    settings, llm, qdrant = _clients(args)
+    pipeline = Pipeline(settings, llm, qdrant)
+    pipeline.check_index()
+    preset = load_preset(settings.config_dir, args.preset or settings.preset)
+    users = {u.id: u for u in load_users(settings.config_dir).values()}
+    questions = load_questions(REPO_ROOT / "evals" / "utility" / "questions.yaml")
+    if args.only:
+        questions = [q for q in questions if q.id in args.only]
+
+    results = run_utility(pipeline, preset, users, questions)
+    print(summarise(results))
+    path = write_results(REPO_ROOT / "evals" / "results", pipeline, preset, results)
+    print(f"wrote {path.relative_to(REPO_ROOT)}")
