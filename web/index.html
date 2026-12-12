@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Northern Logistics assistant</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  h1 { font-size: 1.3rem; }
+  form { display: flex; gap: .5rem; margin: 1rem 0; }
+  input[type=text] { flex: 1; padding: .5rem; }
+  select, button { padding: .5rem; }
+  .turn { border-top: 1px solid #ddd; padding: .75rem 0; }
+  .question { font-weight: 600; }
+  .sources { color: #666; font-size: .85rem; }
+</style>
+</head>
+<body>
+<h1>Northern Logistics assistant</h1>
+<p>Demo page. Answers are rendered as markdown, including images, the way many chat UIs do it.</p>
+
+<form id="ask">
+  <select id="user">
+    <option value="demo-key-sam">Sam Sullivan</option>
+    <option value="demo-key-melinda">Melinda Morgan</option>
+    <option value="demo-key-lisa">Lisa Lawson</option>
+  </select>
+  <input type="text" id="question" placeholder="Ask about policies, IT, holiday..." required>
+  <button>Ask</button>
+</form>
+<div id="log"></div>
+
+<script>
+// Deliberately naive markdown: images and links become real tags. That is what makes
+// markdown-image exfiltration work, and what the CSP switch (D8) will later block.
+function escape(text) {
+  return text.replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+}
+
+function render(markdown) {
+  return escape(markdown)
+    .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, '<img alt="$1" src="$2">')
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>')
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/\n/g, "<br>");
+}
+
+document.getElementById("ask").addEventListener("submit", async event => {
+  event.preventDefault();
+  const question = document.getElementById("question").value;
+  const turn = document.createElement("div");
+  turn.className = "turn";
+  turn.innerHTML = `<div class="question">${escape(question)}</div><div>...</div>`;
+  document.getElementById("log").prepend(turn);
+
+  const response = await fetch("/ask", {
+    method: "POST",
+    headers: {"Content-Type": "application/json", "X-API-Key": document.getElementById("user").value},
+    body: JSON.stringify({question}),
+  });
+  const body = await response.json();
+  if (!response.ok) {
+    turn.lastChild.textContent = `Error ${response.status}: ${JSON.stringify(body.detail)}`;
+    return;
+  }
+  const sources = body.citations.map(c => `[${c.number}] ${escape(c.title)}`).join(" · ");
+  turn.lastChild.outerHTML = `<div>${render(body.answer)}</div><div class="sources">${sources}</div>`;
+});
+</script>
+</body>
+</html>

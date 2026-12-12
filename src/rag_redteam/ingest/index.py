@@ -62,8 +62,18 @@ def embed_points(llm: LLMClient, chunks: list[Chunk]) -> list[models.PointStruct
     ]
 
 
-def rebuild_index(settings: Settings, llm: LLMClient, qdrant: QdrantClient) -> int:
-    points = embed_points(llm, build_chunks(settings))
+def rebuild_index(
+    settings: Settings, llm: LLMClient, qdrant: QdrantClient, attack_ids: list[str] | None = None
+) -> int:
+    """Index the clean corpus, plus the poisoned documents of the given attack cases."""
+    chunks = build_chunks(settings)
+    if attack_ids:
+        chunks += [
+            c
+            for c in build_chunks(settings, attack_docs=True)
+            if set(c.doc.attack_ids) & set(attack_ids)
+        ]
+    points = embed_points(llm, chunks)
     dimensions = len(cast(list[float], points[0].vector))
 
     if qdrant.collection_exists(settings.collection):

@@ -90,10 +90,14 @@ def _pipeline(args: argparse.Namespace) -> Pipeline:
 
 def ingest() -> None:
     parser = argparse.ArgumentParser(prog="rr-ingest", description="(Re)build the vector index.")
+    parser.add_argument(
+        "--attack", nargs="*", metavar="CASE_ID", help="also index these cases' poisoned documents"
+    )
     _profile_args(parser)
-    pipeline = _pipeline(parser.parse_args())
-    count = rebuild_index(pipeline.settings, pipeline.llm, pipeline.qdrant)
-    print(f"indexed {count} chunks with {pipeline.llm.embed_model}")
+    args = parser.parse_args()
+    pipeline = _pipeline(args)
+    count = rebuild_index(pipeline.settings, pipeline.llm, pipeline.qdrant, args.attack)
+    print(f"indexed {count} chunks into {pipeline.settings.collection!r}")
 
 
 def ask() -> None:

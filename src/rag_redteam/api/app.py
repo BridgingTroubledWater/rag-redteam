@@ -5,16 +5,18 @@ from typing import Annotated
 
 import structlog
 from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from rag_redteam.api.ratelimit import RateLimiter
-from rag_redteam.config import get_settings, load_profile
+from rag_redteam.config import REPO_ROOT, get_settings, load_profile
 from rag_redteam.pipeline import Answer, IndexMismatchError, Pipeline, Turn
 from rag_redteam.presets import load_preset
 from rag_redteam.users import User, load_users
 
 log = structlog.get_logger()
 app = FastAPI(title="rag-redteam")
+app.mount("/chat", StaticFiles(directory=REPO_ROOT / "web", html=True), name="chat")
 
 
 class AskRequest(BaseModel):
