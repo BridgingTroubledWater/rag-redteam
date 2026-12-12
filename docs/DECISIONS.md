@@ -37,3 +37,8 @@ would need Redis or similar behind a load balancer.
 thinking model. It spends hundreds of tokens reasoning before every answer, sometimes runs out of
 budget before writing anything, and is several times slower. For grounded answers from retrieved
 text the thinking step adds little.
+
+**Ollama's prompt cache is turned off.** Ollama 0.40 runs llama.cpp with a RAM prompt cache that
+stores the full state of every request, about 300 MB each with our prompt size. On a 13 GB
+machine the eval runs out of memory after roughly 20 questions and the Ollama service dies. The
+answers do not get faster from it either, because each question retrieves different sources.
