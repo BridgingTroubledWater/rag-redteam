@@ -2,6 +2,7 @@
 
 import uuid
 from dataclasses import dataclass
+from typing import cast
 
 from qdrant_client import QdrantClient, models
 
@@ -38,10 +39,11 @@ class Chunk:
         }
 
 
-def build_chunks(settings: Settings, include_attacks: bool = False) -> list[Chunk]:
+def build_chunks(settings: Settings, attack_docs: bool = False) -> list[Chunk]:
+    """Chunks of the clean corpus, or of the attack documents only."""
     chunks = []
     for doc in load_manifest(settings.corpus_dir):
-        if doc.is_attack and not include_attacks:
+        if doc.is_attack != attack_docs:
             continue
         text = load_text(settings.corpus_dir / doc.path)
         # Title on top so every chunk says where it came from.
@@ -50,30 +52,32 @@ def build_chunks(settings: Settings, include_attacks: bool = False) -> list[Chun
     return chunks
 
 
-def rebuild_index(settings: Settings, llm: LLMClient, qdrant: QdrantClient) -> int:
-    chunks = build_chunks(settings)
+def embed_points(llm: LLMClient, chunks: list[Chunk]) -> list[models.PointStruct]:
     vectors: list[list[float]] = []
     for start in range(0, len(chunks), EMBED_BATCH):
         vectors += llm.embed([c.text for c in chunks[start : start + EMBED_BATCH]])
+    return [
+        models.PointStruct(id=c.point_id, vector=v, payload=c.payload())
+        for c, v in zip(chunks, vectors, strict=True)
+    ]
+
+
+def rebuild_index(settings: Settings, llm: LLMClient, qdrant: QdrantClient) -> int:
+    points = embed_points(llm, build_chunks(settings))
+    dimensions = len(cast(list[float], points[0].vector))
 
     if qdrant.collection_exists(settings.collection):
         qdrant.delete_collection(settings.collection)
     qdrant.create_collection(
         settings.collection,
-        vectors_config=models.VectorParams(size=len(vectors[0]), distance=models.Distance.COSINE),
+        vectors_config=models.VectorParams(size=dimensions, distance=models.Distance.COSINE),
         metadata={"embed_model": llm.embed_model},
     )
     qdrant.create_payload_index(
         settings.collection, "classification", models.PayloadSchemaType.KEYWORD
     )
-    qdrant.upsert(
-        settings.collection,
-        points=[
-            models.PointStruct(id=c.point_id, vector=v, payload=c.payload())
-            for c, v in zip(chunks, vectors, strict=True)
-        ],
-    )
-    return len(chunks)
+    qdrant.upsert(settings.collection, points=points)
+    return len(points)
 
 
 def indexed_embed_model(settings: Settings, qdrant: QdrantClient) -> str | None:

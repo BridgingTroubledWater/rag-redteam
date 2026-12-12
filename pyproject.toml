@@ -25,6 +25,7 @@ rr-models = "rag_redteam.cli:models"
 rr-ingest = "rag_redteam.cli:ingest"
 rr-ask = "rag_redteam.cli:ask"
 rr-utility = "rag_redteam.cli:utility"
+rr-eval = "rag_redteam.cli:eval_attacks"
 
 [dependency-groups]
 dev = [

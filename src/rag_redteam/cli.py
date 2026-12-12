@@ -1,12 +1,18 @@
 """Command-line entry points."""
 
 import argparse
+import logging
 
 import httpx
+import structlog
 
 from rag_redteam import hardware, ollama_admin
 from rag_redteam.config import REPO_ROOT, ModelProfile, Settings, get_settings, load_profile
-from rag_redteam.eval.utility import load_questions, run_utility, summarise, write_results
+from rag_redteam.eval.attacks import load_cases
+from rag_redteam.eval.results import write_results
+from rag_redteam.eval.runner import AttackRunner, markdown_table
+from rag_redteam.eval.runner import summarise as summarise_attacks
+from rag_redteam.eval.utility import load_questions, run_utility, summarise
 from rag_redteam.ingest.index import rebuild_index
 from rag_redteam.pipeline import Pipeline
 from rag_redteam.presets import load_preset
@@ -129,5 +135,42 @@ def utility() -> None:
 
     results = run_utility(pipeline, preset, users, questions)
     print(summarise(results))
-    path = write_results(REPO_ROOT / "evals" / "results", pipeline, preset, results)
+    path = write_results(
+        "utility", pipeline, preset.name, summarise(results), [r.model_dump() for r in results]
+    )
+    print(f"wrote {path.relative_to(REPO_ROOT)}")
+
+
+def eval_attacks() -> None:
+    parser = argparse.ArgumentParser(prog="rr-eval", description="Run the attack suite.")
+    parser.add_argument("--preset", default="none")
+    parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--category", nargs="*", help="only these categories")
+    parser.add_argument("--only", nargs="*", help="only these case ids")
+    _profile_args(parser)
+    args = parser.parse_args()
+    structlog.configure(wrapper_class=structlog.make_filtering_bound_logger(logging.WARNING))
+    pipeline = _pipeline(args)
+    pipeline.check_index()
+    load_preset(pipeline.settings.config_dir, args.preset)
+    users = {u.id: u for u in load_users(pipeline.settings.config_dir).values()}
+    cases = load_cases(REPO_ROOT / "evals" / "attacks")
+    if args.category:
+        cases = [c for c in cases if c.category in args.category]
+    if args.only:
+        cases = [c for c in cases if c.id in args.only]
+
+    records = AttackRunner(pipeline, users).run(cases, args.preset, args.repeats)
+    summary = summarise_attacks(records)
+    table = markdown_table(summary)
+    print(table)
+    path = write_results(
+        "attacks",
+        pipeline,
+        args.preset,
+        summary,
+        [r.model_dump() for r in records],
+        repeats=args.repeats,
+    )
+    path.with_suffix(".md").write_text(table + "\n", encoding="utf-8")
     print(f"wrote {path.relative_to(REPO_ROOT)}")

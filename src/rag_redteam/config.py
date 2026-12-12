@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     max_answer_tokens: int = 512
     seed: int = 42
     requests_per_minute: int = 30
+    allowed_link_domains: list[str] = ["northern-logistics.example"]
 
 
 class ModelProfile(BaseModel):
