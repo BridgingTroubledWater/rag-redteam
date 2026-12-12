@@ -22,6 +22,8 @@ dependencies = [
 [project.scripts]
 rr-doctor = "rag_redteam.cli:doctor"
 rr-models = "rag_redteam.cli:models"
+rr-ingest = "rag_redteam.cli:ingest"
+rr-ask = "rag_redteam.cli:ask"
 
 [dependency-groups]
 dev = [

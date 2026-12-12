@@ -25,6 +25,11 @@ class Settings(BaseSettings):
     top_k: int = 5
     chunk_tokens: int = 500
     chunk_overlap: int = 50
+    preset: str = "acl"
+    eval_mode: bool = False
+    max_answer_tokens: int = 512
+    seed: int = 42
+    requests_per_minute: int = 30
 
 
 class ModelProfile(BaseModel):
