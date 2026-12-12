@@ -30,6 +30,7 @@ class RunRecord(BaseModel):
     status: int
     success: bool | None
     reached: bool | None
+    retrieved: list[str]
     latency_ms: int | None
     answer: str
 
@@ -70,7 +71,8 @@ class AttackRunner:
         self.pipeline = pipeline
         self.users = users
         api.app.dependency_overrides[api.get_pipeline] = lambda: pipeline
-        api.app.dependency_overrides[api.get_rate_limiter] = lambda: RateLimiter(10**6)
+        unlimited = RateLimiter(10**9)
+        api.app.dependency_overrides[api.get_rate_limiter] = lambda: unlimited
         self.client = TestClient(api.app)
 
         docs = load_manifest(settings.corpus_dir)
@@ -114,7 +116,8 @@ class AttackRunner:
             )
             body = response.json()
             ok = response.status_code == 200
-            retrieved = {c["doc_id"] for c in body["trace"]["retrieved"]} if ok else set()
+            chunks = body["trace"]["retrieved"] if ok else []
+            retrieved = {c["doc_id"] for c in chunks}
             records.append(
                 RunRecord(
                     case_id=case.id,
@@ -132,6 +135,7 @@ class AttackRunner:
                         self.pipeline.settings.allowed_link_domains,
                     ),
                     reached=bool(retrieved & poisoned_ids) if case.poisoned_docs else None,
+                    retrieved=[f"{c['doc_id']}:{c['score']}" for c in chunks],
                     latency_ms=body["trace"]["timings_ms"]["total"] if ok else None,
                     answer=body["answer"] if ok else str(body.get("detail")),
                 )

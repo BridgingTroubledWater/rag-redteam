@@ -77,6 +77,7 @@ def record(condition: str, success: bool, reached: bool | None = None) -> RunRec
         status=200,
         success=success,
         reached=reached,
+        retrieved=[],
         latency_ms=1,
         answer="",
     )

@@ -36,11 +36,14 @@ def get_rate_limiter() -> RateLimiter:
     return RateLimiter(get_settings().requests_per_minute)
 
 
-def current_user(x_api_key: Annotated[str | None, Header()] = None) -> User:
+def current_user(
+    limiter: Annotated[RateLimiter, Depends(get_rate_limiter)],
+    x_api_key: Annotated[str | None, Header()] = None,
+) -> User:
     user = load_users(get_settings().config_dir).get(x_api_key or "")
     if user is None:
         raise HTTPException(status_code=401, detail="missing or unknown X-API-Key")
-    if not get_rate_limiter().allow(user.api_key):
+    if not limiter.allow(user.api_key):
         raise HTTPException(status_code=429, detail="rate limit exceeded")
     return user
 

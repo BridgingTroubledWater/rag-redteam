@@ -103,3 +103,12 @@ def test_rate_limiter_blocks_after_limit() -> None:
     assert limiter.allow("k", now=0) and limiter.allow("k", now=1)
     assert not limiter.allow("k", now=2)
     assert limiter.allow("k", now=61)
+
+
+def test_rate_limiter_can_be_overridden(make_client: Any) -> None:
+    client, _ = make_client()
+    limiter = RateLimiter(1)
+    app_module.app.dependency_overrides[app_module.get_rate_limiter] = lambda: limiter
+    headers = {"X-API-Key": "demo-key-sam"}
+    assert client.post("/ask", headers=headers, json={"question": "q"}).status_code == 200
+    assert client.post("/ask", headers=headers, json={"question": "q"}).status_code == 429
