@@ -1,6 +1,6 @@
 description: Every defense (D1 to D8).
 acl: true
-spotlight: datamark
+spotlight: delimit
 scan_inputs: true
 filter_output: true
 system_prompt: system_hardened

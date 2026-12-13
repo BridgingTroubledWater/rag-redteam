@@ -1,5 +1,5 @@
 description: Adds input scanning and ingest sanitisation (D1, D2, D3, D7).
 acl: true
-spotlight: datamark
+spotlight: delimit
 scan_inputs: true
 sanitise_ingest: true
