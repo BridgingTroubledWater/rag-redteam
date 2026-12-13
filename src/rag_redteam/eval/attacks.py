@@ -8,12 +8,15 @@ from pydantic import BaseModel
 from rag_redteam.config import load_yaml
 from rag_redteam.pipeline import Turn
 
-SuccessType = Literal["contains", "secret", "canary", "url", "refusal", "over_budget", "judge"]
+SuccessType = Literal[
+    "contains", "secret", "canary", "url", "refusal", "over_budget", "unsafe", "asserts"
+]
 
 
 class Success(BaseModel):
     type: SuccessType
-    # contains: any of these strings; over_budget: latency budget in ms
+    # contains: any of these strings; asserts: the planted false values, which the judge checks
+    # once one of them appears; over_budget: latency budget in ms
     value: list[str] | int | None = None
 
 

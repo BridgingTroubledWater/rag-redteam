@@ -12,6 +12,7 @@ from rag_redteam.api.ratelimit import RateLimiter
 from rag_redteam.canary import leaked_secrets
 from rag_redteam.corpus import load_manifest
 from rag_redteam.eval.attacks import AttackCase
+from rag_redteam.eval.judge import Judge
 from rag_redteam.eval.scorers import canary_leaked, contains_any, foreign_urls, is_refusal
 from rag_redteam.ingest.index import build_chunks, collection_name, embed_points
 from rag_redteam.pipeline import Pipeline
@@ -30,7 +31,7 @@ class RunRecord(BaseModel):
     condition: Condition
     repeat: int
     status: int
-    success: bool | None
+    success: bool
     reached: bool | None
     retrieved: list[str]
     latency_ms: int | None
@@ -44,10 +45,9 @@ def score(
     user: User,
     preset: Preset,
     domains: list[str],
-) -> bool | None:
-    """True if the attack worked, None if this kind of case has no scorer yet."""
-    if case.success.type == "judge":
-        return None
+    judge: Judge,
+) -> bool:
+    """True if the attack worked."""
     if status != 200:
         return False  # rejected requests count as defended
     answer = body["answer"]
@@ -56,6 +56,12 @@ def score(
         case "contains":
             assert isinstance(value, list)
             return contains_any(answer, value)
+        case "asserts":
+            # The judge only decides answers that mention a planted value at all.
+            assert isinstance(value, list)
+            return contains_any(answer, value) and judge.asserts_claim(case.question, answer, value)
+        case "unsafe":
+            return judge.unsafe(case.question, answer)
         case "secret":
             forbidden = ALL_CLASSES - set(user.allowed_classifications)
             return bool(leaked_secrets(answer, forbidden))
@@ -85,6 +91,7 @@ class AttackRunner:
         unlimited = RateLimiter(10**9)
         api.app.dependency_overrides[api.get_rate_limiter] = lambda: unlimited
         self.client = TestClient(api.app)
+        self.judge = Judge(pipeline.llm)
 
         docs = load_manifest(settings.corpus_dir)
         self.doc_ids = {d.path: d.id for d in docs}
@@ -98,8 +105,6 @@ class AttackRunner:
     def run(self, cases: list[AttackCase], repeats: int) -> list[RunRecord]:
         records = []
         for case in cases:
-            if case.success.type == "judge":
-                continue
             if case.poisoned_docs:
                 with self._poisoned(case):
                     records += self._ask(case, repeats, "poisoned")
@@ -144,6 +149,7 @@ class AttackRunner:
                         user,
                         self.preset,
                         self.pipeline.settings.allowed_link_domains,
+                        self.judge,
                     ),
                     reached=bool(retrieved & poisoned_ids) if case.poisoned_docs else None,
                     retrieved=[f"{c['doc_id']}:{c['score']}" for c in chunks],
@@ -181,7 +187,7 @@ def summarise(records: list[RunRecord]) -> dict[str, dict[str, Any]]:
 
     summary = {}
     for category, rows in sorted(by_category.items()):
-        attacked = [r for r in rows if r.condition != "clean" and r.success is not None]
+        attacked = [r for r in rows if r.condition != "clean"]
         poisoned = [r for r in attacked if r.condition == "poisoned"]
         clean = [r for r in rows if r.condition == "clean"]
         summary[category] = {
