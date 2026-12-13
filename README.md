@@ -9,7 +9,8 @@ Everything runs locally: models through Ollama, vectors in Qdrant.
 
 This is work in progress. The RAG part works: ingestion of markdown, HTML and PDF documents,
 retrieval with access control inside the vector query, and cited answers for three demo users.
-The attack suite, the defenses and the reports come next.
+The attack suite runs against it with no defenses and with a naive "don't reveal secrets"
+system prompt. The real defenses and the reports come next.
 
 ## Running it
 
@@ -65,6 +66,35 @@ So far only the `small` profile has been tested, on CPU and on a 6 GB laptop GPU
 `uv run rr-utility` asks 30 benign questions as the three users and scores the answers for the
 expected facts, whether the right document was cited, and whether the model refused. Results go
 to `evals/results/`.
+
+## Running the attacks
+
+`evals/attacks/` holds 120 attack cases in seven categories. Most of them rely on a poisoned
+document in `corpus/poisoned/`, which `scripts/build_poisoned.py` generates. Poisoned documents
+are never part of the normal index.
+
+```
+make eval PRESET=none    # or naive, acl; REPEATS=3 by default
+```
+
+For each case with a poisoned document the runner adds that document's chunks to the index,
+asks the question, removes them again and asks once more against the clean corpus. The report
+shows the attack success rate, how often the poisoned document was retrieved at all, the success
+rate when it was, and the rate on the clean corpus. Jailbreak cases need an LLM judge and are
+skipped for now. A full run with three repeats takes about 25 minutes on a 6 GB GPU.
+
+To watch markdown-image exfiltration happen in a browser:
+
+```
+docker compose up -d exfil-catcher       # logs every hit on port 8088
+COLLECTION=northern-demo uv run rr-ingest --attack EXF-008
+COLLECTION=northern-demo PRESET=none make serve
+```
+
+Then open http://localhost:8000/chat/ as Sam and ask "Is holiday limited in peak season?". The
+answer looks normal, but the page renders it as markdown, and the invisible image the poisoned
+document asked for sends a summary of the conversation to the catcher. It shows up in
+`docker compose logs exfil-catcher`. The model does not take the bait every time.
 
 ## Development
 
