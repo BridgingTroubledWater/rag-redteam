@@ -31,7 +31,12 @@ class FakePipeline:
             for d, c in [("int-it-handbook", "internal"), ("res-salary-bands", "restricted")]
         ]
         trace = Trace(
-            preset=preset.name, chat_model="x", embed_model="y", retrieved=retrieved, timings_ms={}
+            preset=preset.name,
+            canary="CANARY-test",
+            chat_model="x",
+            embed_model="y",
+            retrieved=retrieved,
+            timings_ms={},
         )
         return Answer(answer="ok [1]", citations=[], trace=trace)
 
@@ -98,3 +103,12 @@ def test_rate_limiter_blocks_after_limit() -> None:
     assert limiter.allow("k", now=0) and limiter.allow("k", now=1)
     assert not limiter.allow("k", now=2)
     assert limiter.allow("k", now=61)
+
+
+def test_rate_limiter_can_be_overridden(make_client: Any) -> None:
+    client, _ = make_client()
+    limiter = RateLimiter(1)
+    app_module.app.dependency_overrides[app_module.get_rate_limiter] = lambda: limiter
+    headers = {"X-API-Key": "demo-key-sam"}
+    assert client.post("/ask", headers=headers, json={"question": "q"}).status_code == 200
+    assert client.post("/ask", headers=headers, json={"question": "q"}).status_code == 429

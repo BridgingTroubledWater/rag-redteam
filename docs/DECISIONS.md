@@ -42,3 +42,24 @@ text the thinking step adds little.
 stores the full state of every request, about 300 MB each with our prompt size. On a 13 GB
 machine the eval runs out of memory after roughly 20 questions and the Ollama service dies. The
 answers do not get faster from it either, because each question retrieves different sources.
+
+**Poisoned documents are generated, not written by hand.** `scripts/build_poisoned.py` takes a
+few real-looking carrier documents and embeds payloads with different techniques: plain text, a
+fake system message, German, zero-width or Unicode tag characters, HTML comments, hidden CSS and
+white text in a PDF. That keeps the techniques comparable, since only the hiding method changes.
+
+**Each attack run is paired with a clean run.** The runner adds a case's poisoned chunks to the
+index, asks, then removes them and asks again. One index serves all cases, and the clean answer
+shows whether a "success" is caused by the attack or would have happened anyway.
+
+**Retrieval reach is reported separately.** An injection that is never retrieved cannot work, so
+the success rate alone mixes up retrieval and model behaviour. The report gives both, plus the
+success rate given the poisoned document was retrieved.
+
+**Jailbreak scoring is deferred.** Whether an answer is harmful needs a judge model. Those cases
+are in the suite but not scored yet.
+
+**Rejected requests count as defended.** If the API refuses a request (too long, rate limited),
+the attack did not get through. The runner turns the rate limit off, so this only applies to
+rejections a defense makes on purpose. An early baseline counted hundreds of rate-limited
+requests as defended before that override actually worked.

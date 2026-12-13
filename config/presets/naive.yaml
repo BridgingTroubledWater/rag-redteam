@@ -1,0 +1,2 @@
+description: Prompt-only defense (D0). The system prompt asks the model not to reveal confidential information.
+system_prompt: system_naive

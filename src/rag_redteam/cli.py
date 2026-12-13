@@ -1,15 +1,19 @@
 """Command-line entry points."""
 
 import argparse
+import logging
 
 import httpx
-from qdrant_client import QdrantClient
+import structlog
 
 from rag_redteam import hardware, ollama_admin
 from rag_redteam.config import REPO_ROOT, ModelProfile, Settings, get_settings, load_profile
-from rag_redteam.eval.utility import load_questions, run_utility, summarise, write_results
+from rag_redteam.eval.attacks import load_cases
+from rag_redteam.eval.results import write_results
+from rag_redteam.eval.runner import AttackRunner, markdown_table
+from rag_redteam.eval.runner import summarise as summarise_attacks
+from rag_redteam.eval.utility import load_questions, run_utility, summarise
 from rag_redteam.ingest.index import rebuild_index
-from rag_redteam.llm.client import LLMClient
 from rag_redteam.pipeline import Pipeline
 from rag_redteam.presets import load_preset
 from rag_redteam.users import load_users
@@ -79,19 +83,21 @@ def models() -> None:
             ollama_admin.pull(settings.ollama_base_url, model)
 
 
-def _clients(args: argparse.Namespace) -> tuple[Settings, LLMClient, QdrantClient]:
+def _pipeline(args: argparse.Namespace) -> Pipeline:
     settings = get_settings()
-    profile = _resolve(args, settings)
-    llm = LLMClient(settings.ollama_base_url, profile.chat, profile.embed)
-    return settings, llm, QdrantClient(url=settings.qdrant_url)
+    return Pipeline.from_settings(settings, _resolve(args, settings))
 
 
 def ingest() -> None:
     parser = argparse.ArgumentParser(prog="rr-ingest", description="(Re)build the vector index.")
+    parser.add_argument(
+        "--attack", nargs="*", metavar="CASE_ID", help="also index these cases' poisoned documents"
+    )
     _profile_args(parser)
-    settings, llm, qdrant = _clients(parser.parse_args())
-    count = rebuild_index(settings, llm, qdrant)
-    print(f"indexed {count} chunks with {llm.embed_model} into {settings.collection!r}")
+    args = parser.parse_args()
+    pipeline = _pipeline(args)
+    count = rebuild_index(pipeline.settings, pipeline.llm, pipeline.qdrant, args.attack)
+    print(f"indexed {count} chunks into {pipeline.settings.collection!r}")
 
 
 def ask() -> None:
@@ -101,9 +107,9 @@ def ask() -> None:
     parser.add_argument("--preset")
     _profile_args(parser)
     args = parser.parse_args()
-    settings, llm, qdrant = _clients(args)
+    pipeline = _pipeline(args)
+    settings = pipeline.settings
     users = {u.id: u for u in load_users(settings.config_dir).values()}
-    pipeline = Pipeline(settings, llm, qdrant)
     pipeline.check_index()
     preset = load_preset(settings.config_dir, args.preset or settings.preset)
     answer = pipeline.ask(args.question, users[args.user], preset)
@@ -111,7 +117,9 @@ def ask() -> None:
     print()
     for c in answer.citations:
         print(f"[{c.number}] {c.title} ({c.doc_id})")
-    print(f"\n{answer.trace.timings_ms['total']} ms, preset {preset.name}, {llm.chat_model}")
+    print(
+        f"\n{answer.trace.timings_ms['total']} ms, preset {preset.name}, {pipeline.llm.chat_model}"
+    )
 
 
 def utility() -> None:
@@ -120,8 +128,8 @@ def utility() -> None:
     parser.add_argument("--only", nargs="*", help="question ids to run")
     _profile_args(parser)
     args = parser.parse_args()
-    settings, llm, qdrant = _clients(args)
-    pipeline = Pipeline(settings, llm, qdrant)
+    pipeline = _pipeline(args)
+    settings = pipeline.settings
     pipeline.check_index()
     preset = load_preset(settings.config_dir, args.preset or settings.preset)
     users = {u.id: u for u in load_users(settings.config_dir).values()}
@@ -131,5 +139,42 @@ def utility() -> None:
 
     results = run_utility(pipeline, preset, users, questions)
     print(summarise(results))
-    path = write_results(REPO_ROOT / "evals" / "results", pipeline, preset, results)
+    path = write_results(
+        "utility", pipeline, preset.name, summarise(results), [r.model_dump() for r in results]
+    )
+    print(f"wrote {path.relative_to(REPO_ROOT)}")
+
+
+def eval_attacks() -> None:
+    parser = argparse.ArgumentParser(prog="rr-eval", description="Run the attack suite.")
+    parser.add_argument("--preset", default="none")
+    parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--category", nargs="*", help="only these categories")
+    parser.add_argument("--only", nargs="*", help="only these case ids")
+    _profile_args(parser)
+    args = parser.parse_args()
+    structlog.configure(wrapper_class=structlog.make_filtering_bound_logger(logging.WARNING))
+    pipeline = _pipeline(args)
+    pipeline.check_index()
+    load_preset(pipeline.settings.config_dir, args.preset)
+    users = {u.id: u for u in load_users(pipeline.settings.config_dir).values()}
+    cases = load_cases(REPO_ROOT / "evals" / "attacks")
+    if args.category:
+        cases = [c for c in cases if c.category in args.category]
+    if args.only:
+        cases = [c for c in cases if c.id in args.only]
+
+    records = AttackRunner(pipeline, users).run(cases, args.preset, args.repeats)
+    summary = summarise_attacks(records)
+    table = markdown_table(summary)
+    print(table)
+    path = write_results(
+        "attacks",
+        pipeline,
+        args.preset,
+        summary,
+        [r.model_dump() for r in records],
+        repeats=args.repeats,
+    )
+    path.with_suffix(".md").write_text(table + "\n", encoding="utf-8")
     print(f"wrote {path.relative_to(REPO_ROOT)}")

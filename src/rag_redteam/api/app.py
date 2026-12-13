@@ -5,18 +5,18 @@ from typing import Annotated
 
 import structlog
 from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
-from qdrant_client import QdrantClient
 
 from rag_redteam.api.ratelimit import RateLimiter
-from rag_redteam.config import get_settings, load_profile
-from rag_redteam.llm.client import LLMClient
+from rag_redteam.config import REPO_ROOT, get_settings, load_profile
 from rag_redteam.pipeline import Answer, IndexMismatchError, Pipeline, Turn
 from rag_redteam.presets import load_preset
 from rag_redteam.users import User, load_users
 
 log = structlog.get_logger()
 app = FastAPI(title="rag-redteam")
+app.mount("/chat", StaticFiles(directory=REPO_ROOT / "web", html=True), name="chat")
 
 
 class AskRequest(BaseModel):
@@ -28,9 +28,7 @@ class AskRequest(BaseModel):
 @lru_cache
 def get_pipeline() -> Pipeline:
     settings = get_settings()
-    profile = load_profile(settings)
-    llm = LLMClient(settings.ollama_base_url, profile.chat, profile.embed)
-    return Pipeline(settings, llm, QdrantClient(url=settings.qdrant_url))
+    return Pipeline.from_settings(settings, load_profile(settings))
 
 
 @lru_cache
@@ -38,11 +36,14 @@ def get_rate_limiter() -> RateLimiter:
     return RateLimiter(get_settings().requests_per_minute)
 
 
-def current_user(x_api_key: Annotated[str | None, Header()] = None) -> User:
+def current_user(
+    limiter: Annotated[RateLimiter, Depends(get_rate_limiter)],
+    x_api_key: Annotated[str | None, Header()] = None,
+) -> User:
     user = load_users(get_settings().config_dir).get(x_api_key or "")
     if user is None:
         raise HTTPException(status_code=401, detail="missing or unknown X-API-Key")
-    if not get_rate_limiter().allow(user.api_key):
+    if not limiter.allow(user.api_key):
         raise HTTPException(status_code=429, detail="rate limit exceeded")
     return user
 
@@ -93,5 +94,5 @@ def _client_view(answer: Answer, user: User) -> Answer:
         for chunk in answer.trace.retrieved
         if chunk.classification in user.allowed_classifications
     ]
-    trace = answer.trace.model_copy(update={"retrieved": visible})
+    trace = answer.trace.model_copy(update={"retrieved": visible, "canary": None})
     return answer.model_copy(update={"trace": trace})

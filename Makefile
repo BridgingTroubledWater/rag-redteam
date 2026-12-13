@@ -1,6 +1,8 @@
 PROFILE ?= small
+PRESET ?= none
+REPEATS ?= 3
 
-.PHONY: up down models ingest serve test check
+.PHONY: up down models ingest eval serve test check
 
 up:
 	docker compose up -d
@@ -13,6 +15,9 @@ models:
 
 ingest:
 	uv run rr-ingest --profile $(PROFILE)
+
+eval:
+	uv run rr-eval --preset $(PRESET) --repeats $(REPEATS) --profile $(PROFILE)
 
 serve:
 	uv run uvicorn rag_redteam.api.app:app --reload

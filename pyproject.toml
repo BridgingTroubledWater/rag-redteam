@@ -25,6 +25,7 @@ rr-models = "rag_redteam.cli:models"
 rr-ingest = "rag_redteam.cli:ingest"
 rr-ask = "rag_redteam.cli:ask"
 rr-utility = "rag_redteam.cli:utility"
+rr-eval = "rag_redteam.cli:eval_attacks"
 
 [dependency-groups]
 dev = [
@@ -48,6 +49,10 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+# Attack payloads are long strings.
+"scripts/build_poisoned.py" = ["E501"]
 
 [tool.mypy]
 strict = true
