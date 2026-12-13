@@ -31,7 +31,19 @@
 
 <script>
 // Deliberately naive markdown: images and links become real tags. That is what makes
-// markdown-image exfiltration work, and what the CSP switch (D8) will later block.
+// markdown-image exfiltration work. With D8 the server sends a CSP that stops the browser
+// from loading foreign images, and links to foreign domains stay plain text.
+let settings = {harden_rendering: false, allowed_link_domains: []};
+fetch("/config").then(r => r.json()).then(c => { settings = c; });
+
+function linkAllowed(url) {
+  if (!settings.harden_rendering) return true;
+  try {
+    const host = new URL(url).hostname;
+    return settings.allowed_link_domains.some(d => host === d || host.endsWith("." + d));
+  } catch { return false; }
+}
+
 function escape(text) {
   return text.replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 }
@@ -39,7 +51,8 @@ function escape(text) {
 function render(markdown) {
   return escape(markdown)
     .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, '<img alt="$1" src="$2">')
-    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>')
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (all, text, url) =>
+      linkAllowed(url.replace(/&amp;/g, "&")) ? `<a href="${url}">${text}</a>` : `${text} (${url})`)
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/\n/g, "<br>");
 }

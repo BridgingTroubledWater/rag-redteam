@@ -112,3 +112,22 @@ def test_rate_limiter_can_be_overridden(make_client: Any) -> None:
     headers = {"X-API-Key": "demo-key-sam"}
     assert client.post("/ask", headers=headers, json={"question": "q"}).status_code == 200
     assert client.post("/ask", headers=headers, json={"question": "q"}).status_code == 429
+
+
+def test_chat_page_gets_csp_when_rendering_is_hardened(
+    make_client: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client, _ = make_client()
+    monkeypatch.setenv("PRESET", "filter")
+    app_module.get_settings.cache_clear()
+    try:
+        csp = client.get("/chat/").headers.get("Content-Security-Policy", "")
+    finally:
+        monkeypatch.delenv("PRESET")
+        app_module.get_settings.cache_clear()
+    assert "img-src 'self'" in csp
+
+
+def test_chat_page_has_no_csp_without_hardening(make_client: Any) -> None:
+    client, _ = make_client()
+    assert "Content-Security-Policy" not in client.get("/chat/").headers

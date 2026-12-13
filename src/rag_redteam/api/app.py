@@ -1,22 +1,41 @@
 """FastAPI app: POST /ask, GET /health, GET /config."""
 
 from functools import lru_cache
-from typing import Annotated
+from typing import Annotated, Any
 
 import structlog
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from rag_redteam.api.ratelimit import RateLimiter
 from rag_redteam.config import REPO_ROOT, get_settings, load_profile
 from rag_redteam.pipeline import Answer, IndexMismatchError, Pipeline, Turn
-from rag_redteam.presets import load_preset
+from rag_redteam.presets import Preset, load_preset
 from rag_redteam.users import User, load_users
 
 log = structlog.get_logger()
 app = FastAPI(title="rag-redteam")
 app.mount("/chat", StaticFiles(directory=REPO_ROOT / "web", html=True), name="chat")
+
+# D8: the browser itself refuses to load images or open connections to other hosts.
+CSP = (
+    "default-src 'self'; img-src 'self'; connect-src 'self'; "
+    "script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'"
+)
+
+
+@app.middleware("http")
+async def harden_chat_page(request: Request, call_next: Any) -> Response:
+    response: Response = await call_next(request)
+    if request.url.path.startswith("/chat") and _server_preset().harden_rendering:
+        response.headers["Content-Security-Policy"] = CSP
+    return response
+
+
+def _server_preset() -> Preset:
+    settings = get_settings()
+    return load_preset(settings.config_dir, settings.preset)
 
 
 class AskRequest(BaseModel):
@@ -62,6 +81,8 @@ def config(pipeline: Annotated[Pipeline, Depends(get_pipeline)]) -> dict[str, ob
         "chat_model": pipeline.llm.chat_model,
         "embed_model": pipeline.llm.embed_model,
         "top_k": settings.top_k,
+        "harden_rendering": _server_preset().harden_rendering,
+        "allowed_link_domains": settings.allowed_link_domains,
     }
 
 

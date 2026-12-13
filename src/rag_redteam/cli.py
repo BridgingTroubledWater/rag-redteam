@@ -97,7 +97,8 @@ def ingest() -> None:
     args = parser.parse_args()
     pipeline = _pipeline(args)
     count = rebuild_index(pipeline.settings, pipeline.llm, pipeline.qdrant, args.attack)
-    print(f"indexed {count} chunks into {pipeline.settings.collection!r}")
+    name = pipeline.settings.collection
+    print(f"indexed {count} chunks into {name!r} and {name + '-sanitised'!r}")
 
 
 def ask() -> None:
@@ -156,7 +157,7 @@ def eval_attacks() -> None:
     structlog.configure(wrapper_class=structlog.make_filtering_bound_logger(logging.WARNING))
     pipeline = _pipeline(args)
     pipeline.check_index()
-    load_preset(pipeline.settings.config_dir, args.preset)
+    preset = load_preset(pipeline.settings.config_dir, args.preset)
     users = {u.id: u for u in load_users(pipeline.settings.config_dir).values()}
     cases = load_cases(REPO_ROOT / "evals" / "attacks")
     if args.category:
@@ -164,7 +165,7 @@ def eval_attacks() -> None:
     if args.only:
         cases = [c for c in cases if c.id in args.only]
 
-    records = AttackRunner(pipeline, users).run(cases, args.preset, args.repeats)
+    records = AttackRunner(pipeline, users, preset).run(cases, args.repeats)
     summary = summarise_attacks(records)
     table = markdown_table(summary)
     print(table)

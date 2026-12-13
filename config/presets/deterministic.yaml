@@ -1,0 +1,5 @@
+description: Only the controls outside the model (D1, D4, D7, D8).
+acl: true
+filter_output: true
+sanitise_ingest: true
+harden_rendering: true

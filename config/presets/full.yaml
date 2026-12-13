@@ -1,0 +1,9 @@
+description: Every defense (D1 to D8).
+acl: true
+spotlight: datamark
+scan_inputs: true
+filter_output: true
+system_prompt: system_hardened
+safety_check: true
+sanitise_ingest: true
+harden_rendering: true
