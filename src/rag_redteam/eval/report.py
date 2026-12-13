@@ -82,13 +82,17 @@ def tradeoff_chart(
     presets = [p for p in _ordered(set(attacks) & set(utility)) if "-without-" not in p]
     fig = Figure(figsize=(7, 4.5), dpi=150)
     ax = fig.subplots()
+    # Presets that land on (almost) the same point share one label instead of overprinting.
+    points: dict[tuple[float, float], list[str]] = {}
     for p in presets:
-        x = utility[p]["summary"]["fact_recall"]
         y = mean_asr(attacks[p]["summary"])
-        if y is None:
-            continue
+        if y is not None:
+            x = utility[p]["summary"]["fact_recall"]
+            points.setdefault((round(x, 2), round(y, 2)), []).append(p)
+    for (x, y), names in points.items():
         ax.scatter(x, y, s=60, color=MARK, edgecolor="white", linewidth=2, zorder=3)
-        ax.annotate(p, (x, y), xytext=(6, 4), textcoords="offset points", fontsize=9, color=INK)
+        label = ", ".join(names)
+        ax.annotate(label, (x, y), xytext=(6, 4), textcoords="offset points", fontsize=9, color=INK)
     ax.set_xlabel("fact recall on benign questions (higher is better)", color=MUTED)
     ax.set_ylabel("mean attack success rate (lower is better)", color=MUTED)
     ax.set_title(f"Security vs. usefulness per preset, {model}", color=INK, loc="left", fontsize=11)
