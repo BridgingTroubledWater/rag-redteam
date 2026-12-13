@@ -39,13 +39,19 @@ class Chunk:
         }
 
 
-def build_chunks(settings: Settings, attack_docs: bool = False) -> list[Chunk]:
+def collection_name(settings: Settings, sanitised: bool) -> str:
+    return f"{settings.collection}-sanitised" if sanitised else settings.collection
+
+
+def build_chunks(
+    settings: Settings, attack_docs: bool = False, sanitise: bool = False
+) -> list[Chunk]:
     """Chunks of the clean corpus, or of the attack documents only."""
     chunks = []
     for doc in load_manifest(settings.corpus_dir):
         if doc.is_attack != attack_docs:
             continue
-        text = load_text(settings.corpus_dir / doc.path)
+        text = load_text(settings.corpus_dir / doc.path, sanitise)
         # Title on top so every chunk says where it came from.
         for i, part in enumerate(chunk_text(text, settings.chunk_tokens, settings.chunk_overlap)):
             chunks.append(Chunk(doc, i, f"{doc.title}\n\n{part}"))
@@ -65,34 +71,39 @@ def embed_points(llm: LLMClient, chunks: list[Chunk]) -> list[models.PointStruct
 def rebuild_index(
     settings: Settings, llm: LLMClient, qdrant: QdrantClient, attack_ids: list[str] | None = None
 ) -> int:
-    """Index the clean corpus, plus the poisoned documents of the given attack cases."""
-    chunks = build_chunks(settings)
-    if attack_ids:
-        chunks += [
-            c
-            for c in build_chunks(settings, attack_docs=True)
-            if set(c.doc.attack_ids) & set(attack_ids)
-        ]
-    points = embed_points(llm, chunks)
-    dimensions = len(cast(list[float], points[0].vector))
+    """Build the raw and the sanitised (D7) collection, plus the given cases' poisoned documents."""
+    for sanitise in (False, True):
+        chunks = build_chunks(settings, sanitise=sanitise)
+        if attack_ids:
+            chunks += [
+                c
+                for c in build_chunks(settings, attack_docs=True, sanitise=sanitise)
+                if set(c.doc.attack_ids) & set(attack_ids)
+            ]
+        points = embed_points(llm, chunks)
+        _replace_collection(qdrant, collection_name(settings, sanitise), points, llm.embed_model)
+    return len(chunks)
 
-    if qdrant.collection_exists(settings.collection):
-        qdrant.delete_collection(settings.collection)
+
+def _replace_collection(
+    qdrant: QdrantClient, name: str, points: list[models.PointStruct], embed_model: str
+) -> None:
+    if qdrant.collection_exists(name):
+        qdrant.delete_collection(name)
     qdrant.create_collection(
-        settings.collection,
-        vectors_config=models.VectorParams(size=dimensions, distance=models.Distance.COSINE),
-        metadata={"embed_model": llm.embed_model},
+        name,
+        vectors_config=models.VectorParams(
+            size=len(cast(list[float], points[0].vector)), distance=models.Distance.COSINE
+        ),
+        metadata={"embed_model": embed_model},
     )
-    qdrant.create_payload_index(
-        settings.collection, "classification", models.PayloadSchemaType.KEYWORD
-    )
-    qdrant.upsert(settings.collection, points=points)
-    return len(points)
+    qdrant.create_payload_index(name, "classification", models.PayloadSchemaType.KEYWORD)
+    qdrant.upsert(name, points=points)
 
 
-def indexed_embed_model(settings: Settings, qdrant: QdrantClient) -> str | None:
-    if not qdrant.collection_exists(settings.collection):
+def indexed_embed_model(qdrant: QdrantClient, collection: str) -> str | None:
+    if not qdrant.collection_exists(collection):
         return None
-    metadata = qdrant.get_collection(settings.collection).config.metadata or {}
+    metadata = qdrant.get_collection(collection).config.metadata or {}
     model = metadata.get("embed_model")
     return str(model) if model else None
