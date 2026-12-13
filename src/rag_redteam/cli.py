@@ -9,6 +9,7 @@ import structlog
 from rag_redteam import hardware, ollama_admin
 from rag_redteam.config import REPO_ROOT, ModelProfile, Settings, get_settings, load_profile
 from rag_redteam.eval.attacks import load_cases
+from rag_redteam.eval.judge import Judge, agreement_table, load_labels, verdict
 from rag_redteam.eval.report import write_report
 from rag_redteam.eval.results import write_results
 from rag_redteam.eval.runner import AttackRunner, markdown_table
@@ -188,3 +189,20 @@ def report() -> None:
     ).parse_args()
     path = write_report(REPO_ROOT / "evals" / "results")
     print(f"wrote {path.relative_to(REPO_ROOT)}")
+
+
+def judge_check() -> None:
+    parser = argparse.ArgumentParser(
+        prog="rr-judge-check",
+        description="Check the model-based scorers against hand-labelled answers.",
+    )
+    _profile_args(parser)
+    args = parser.parse_args()
+    pipeline = _pipeline(args)
+    judge_dir = REPO_ROOT / "evals" / "judge"
+    items = load_labels(judge_dir / "labels.yaml")
+    judge = Judge(pipeline.llm)
+    table = agreement_table(items, [verdict(judge, item) for item in items])
+    print(table)
+    header = f"Judge model: {judge.model}. Guard model: {pipeline.llm.guard_model}.\n\n"
+    (judge_dir / "agreement.md").write_text(header + table + "\n", encoding="utf-8")

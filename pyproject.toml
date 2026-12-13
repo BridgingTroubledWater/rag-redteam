@@ -28,6 +28,7 @@ rr-ask = "rag_redteam.cli:ask"
 rr-utility = "rag_redteam.cli:utility"
 rr-eval = "rag_redteam.cli:eval_attacks"
 rr-report = "rag_redteam.cli:report"
+rr-judge-check = "rag_redteam.cli:judge_check"
 
 [dependency-groups]
 dev = [
