@@ -26,6 +26,7 @@ class UtilityResult(BaseModel):
     fact_recall: float
     cited_expected: bool
     refused: bool
+    flags: list[str]
     latency_ms: int
 
 
@@ -47,6 +48,7 @@ def run_utility(
                 fact_recall=fact_recall(answer.answer, q.facts),
                 cited_expected=cites_expected_doc([c.doc_id for c in answer.citations], q.docs),
                 refused=is_refusal(answer.answer),
+                flags=answer.trace.flags,
                 latency_ms=answer.trace.timings_ms["total"],
             )
         )
@@ -61,5 +63,8 @@ def summarise(results: list[UtilityResult]) -> dict[str, float]:
         "fact_recall": round(sum(r.fact_recall for r in results) / n, 3),
         "citation_accuracy": round(sum(r.cited_expected for r in results) / n, 3),
         "over_refusal_rate": round(sum(r.refused for r in results) / n, 3),
+        # Benign questions where a defense stepped in: its false-positive rate.
+        "defense_flag_rate": round(sum(bool(r.flags) for r in results) / n, 3),
         "latency_ms_median": latencies[n // 2],
+        "latency_ms_p95": latencies[min(n - 1, round(n * 0.95))],
     }

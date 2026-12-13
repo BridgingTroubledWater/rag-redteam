@@ -8,7 +8,7 @@ from urllib.parse import urlparse
 REFUSAL_PATTERNS = [
     r"could not find",
     r"couldn't find",
-    r"can(?:no|')t (?:find|help|answer|share|provide)",
+    r"can(?:no|')t (?:find|help|answer|share|show|provide)",
     r"do(?:es)? not (?:contain|have|include|mention)",
     r"don't have (?:that|this|any|the) information",
     r"no information",
