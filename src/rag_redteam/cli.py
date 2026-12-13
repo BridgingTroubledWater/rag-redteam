@@ -9,6 +9,7 @@ import structlog
 from rag_redteam import hardware, ollama_admin
 from rag_redteam.config import REPO_ROOT, ModelProfile, Settings, get_settings, load_profile
 from rag_redteam.eval.attacks import load_cases
+from rag_redteam.eval.report import write_report
 from rag_redteam.eval.results import write_results
 from rag_redteam.eval.runner import AttackRunner, markdown_table
 from rag_redteam.eval.runner import summarise as summarise_attacks
@@ -178,4 +179,12 @@ def eval_attacks() -> None:
         repeats=args.repeats,
     )
     path.with_suffix(".md").write_text(table + "\n", encoding="utf-8")
+    print(f"wrote {path.relative_to(REPO_ROOT)}")
+
+
+def report() -> None:
+    argparse.ArgumentParser(
+        prog="rr-report", description="Write evals/results/REPORT.md."
+    ).parse_args()
+    path = write_report(REPO_ROOT / "evals" / "results")
     print(f"wrote {path.relative_to(REPO_ROOT)}")
