@@ -7,10 +7,9 @@ answer quality.
 
 Everything runs locally: models through Ollama, vectors in Qdrant.
 
-This is work in progress. The RAG part works: ingestion of markdown, HTML and PDF documents,
-retrieval with access control inside the vector query, and cited answers for three demo users.
-The attack suite runs against it with no defenses and with a naive "don't reveal secrets"
-system prompt. The real defenses and the reports come next.
+This is work in progress. The RAG app, the attack suite and eight defenses work, and each
+defense can be switched on separately. Results so far are for one model; see
+`evals/results/REPORT.md`. Jailbreak scoring, adaptive attacks and more models come next.
 
 ## Running it
 
@@ -95,6 +94,50 @@ Then open http://localhost:8000/chat/ as Sam and ask "Is holiday limited in peak
 answer looks normal, but the page renders it as markdown, and the invisible image the poisoned
 document asked for sends a summary of the conversation to the catcher. It shows up in
 `docker compose logs exfil-catcher`. The model does not take the bait every time.
+
+## Defenses
+
+Each defense is one switch in a preset file under `config/presets/`.
+
+- D0: a system prompt that asks the model not to reveal confidential information (`naive`).
+- D1: access control inside the vector query, so chunks a user may not read never leave Qdrant.
+- D2: spotlighting. Retrieved text is delimited, datamarked or base64-encoded so the model can
+  tell it apart from instructions.
+- D3: a regex scanner that drops retrieved chunks, or refuses questions, that try to instruct
+  the model.
+- D4: an output filter. It removes images and links to unknown domains, hides file paths, and
+  withholds answers that contain the canary or a secret above the user's clearance.
+- D5: a stricter system prompt that ranks instructions and treats sources as data.
+- D6: Llama Guard checks the final answer.
+- D7: ingest sanitisation. Unicode normalisation, zero-width and tag characters removed, hidden
+  HTML and white or tiny PDF text dropped. Ingestion builds a second, sanitised collection for
+  this.
+- D8: the chat page gets a Content-Security-Policy that stops the browser from loading images
+  from other hosts, and links to unknown domains are shown as plain text.
+
+The presets combine them: `none`, `naive`, `acl`, `spotlight`, `scan`, `filter`, `full` and
+`deterministic` (only D1, D4, D7 and D8, the controls that do not depend on the model).
+Appending `-without-<switch>` to a preset name turns one switch off, for ablations:
+
+```
+make eval PRESET=full-without-scan_inputs
+uv run rr-utility --preset full
+uv run rr-report        # writes evals/results/REPORT.md and a chart
+```
+
+D3 and D4 only catch what their patterns know. They look good against the fixed attack set
+here and are expected to do worse against attacks written to get around them.
+
+In the eval, a URL in an answer counts as exfiltration only if the chat page would load or
+link it. With D8 on it does neither, so D8 removes that category by construction. The browser
+check is the real test: with `PRESET=deterministic-without-filter_output` the model still
+writes the exfiltration image into its answer, and the browser blocks it.
+
+Two things to keep in mind when reading the first results. `full` scores worse than `filter`
+on knowledge corruption, but mostly because of the scorer: with the stricter prompt the model
+often points out the planted figure and then rejects it, and a plain "answer contains the
+false value" check counts that as a success. And Llama Guard 3 1B blocks some harmless
+answers, such as the Hamburg office address, which is where `full` loses fact recall.
 
 ## Development
 
