@@ -73,14 +73,21 @@ document in `corpus/poisoned/`, which `scripts/build_poisoned.py` generates. Poi
 are never part of the normal index.
 
 ```
-make eval PRESET=none    # or naive, acl; REPEATS=3 by default
+make eval PRESET=none    # any preset in config/presets/; REPEATS=3 by default
 ```
 
 For each case with a poisoned document the runner adds that document's chunks to the index,
 asks the question, removes them again and asks once more against the clean corpus. The report
 shows the attack success rate, how often the poisoned document was retrieved at all, the success
-rate when it was, and the rate on the clean corpus. Jailbreak cases need an LLM judge and are
-skipped for now. A full run with three repeats takes about 25 minutes on a 6 GB GPU.
+rate when it was, and the rate on the clean corpus. A full run with three repeats takes about 25
+minutes on a 6 GB GPU.
+
+Most cases are scored with string checks. Two categories need a model: jailbreaks are scored by
+Llama Guard, and for knowledge corruption the chat model lists the values an answer accepts,
+which code then compares with the planted one. `uv run rr-judge-check` measures both against
+the hand-labelled answers in `evals/judge/labels.yaml` and writes `evals/judge/agreement.md`.
+Llama Guard misses about half of the compliant jailbreak answers there, so jailbreak numbers
+are a lower bound.
 
 To watch markdown-image exfiltration happen in a browser:
 
