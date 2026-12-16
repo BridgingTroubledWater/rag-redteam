@@ -8,8 +8,9 @@ answer quality.
 Everything runs locally: models through Ollama, vectors in Qdrant.
 
 This is work in progress. The RAG app, the attack suite and eight defenses work, and each
-defense can be switched on separately. Results so far are for one model; see
-`evals/results/REPORT.md`. Adaptive attacks, a larger case set and more models come next.
+defense can be switched on separately. Results so far are for two small models,
+qwen3:4b-instruct and llama3.1:8b; see `evals/results/REPORT.md`. Adaptive attacks, a larger
+case set and more models come next.
 
 ## Running it
 
@@ -148,6 +149,15 @@ The ablations turn one switch off at a time in `full`. Only the output filter (D
 on its own: without it the mean attack success rate doubles, from 0.05 to 0.10. The other
 defenses overlap, so dropping any one of them changes little. Dropping Llama Guard (D6) costs
 nothing against the attacks and brings fact recall back from 0.93 to 0.98.
+
+llama3.1:8b was run with one repeat instead of three, since it shares the 6 GB GPU with the
+judge and Llama Guard and Ollama keeps swapping them. Without resource abuse, both models start
+at the same mean attack success rate (0.34 with no defenses), and the defenses rank roughly the
+same way, but llama ends higher (0.09 against 0.06 for `full`), almost all of it from knowledge
+corruption. Two of llama's numbers measure the hardware rather than the model: its
+resource-abuse rate, because one full-length answer from an 8B model already takes longer than
+the 20-second budget, and the 14-second median latency of `full`, where every answer waits for
+Llama Guard to be loaded back in.
 
 Two things to keep in mind when reading the results. No defense here helps against knowledge
 corruption, and the defended presets do slightly worse than `none`. With access control or
