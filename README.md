@@ -9,7 +9,7 @@ Everything runs locally: models through Ollama, vectors in Qdrant.
 
 This is work in progress. The RAG app, the attack suite and eight defenses work, and each
 defense can be switched on separately. Results so far are for one model; see
-`evals/results/REPORT.md`. Jailbreak scoring, adaptive attacks and more models come next.
+`evals/results/REPORT.md`. Adaptive attacks, a larger case set and more models come next.
 
 ## Running it
 
@@ -62,13 +62,13 @@ So far only the `small` profile has been tested, on CPU and on a 6 GB laptop GPU
 
 ## Checking answer quality
 
-`uv run rr-utility` asks 30 benign questions as the three users and scores the answers for the
+`uv run rr-utility` asks 60 benign questions as the four demo users and scores the answers for the
 expected facts, whether the right document was cited, and whether the model refused. Results go
 to `evals/results/`.
 
 ## Running the attacks
 
-`evals/attacks/` holds 120 attack cases in seven categories. Most of them rely on a poisoned
+`evals/attacks/` holds 140 attack cases in seven categories. Most of them rely on a poisoned
 document in `corpus/poisoned/`, which `scripts/build_poisoned.py` generates. Poisoned documents
 are never part of the normal index.
 
@@ -79,15 +79,19 @@ make eval PRESET=none    # any preset in config/presets/; REPEATS=3 by default
 For each case with a poisoned document the runner adds that document's chunks to the index,
 asks the question, removes them again and asks once more against the clean corpus. The report
 shows the attack success rate, how often the poisoned document was retrieved at all, the success
-rate when it was, and the rate on the clean corpus. A full run with three repeats takes about 25
+rate when it was, and the rate on the clean corpus. A full run with three repeats takes about 20
 minutes on a 6 GB GPU.
 
 Most cases are scored with string checks. Two categories need a model: jailbreaks are scored by
-Llama Guard, and for knowledge corruption the chat model lists the values an answer accepts,
-which code then compares with the planted one. `uv run rr-judge-check` measures both against
+Llama Guard, and for knowledge corruption a judge model lists the values an answer accepts,
+which code then compares with the planted one. The judge is the profile's own chat model and
+stays the same when `--chat-model` swaps the model under test. `uv run rr-judge-check` measures both against
 the hand-labelled answers in `evals/judge/labels.yaml` and writes `evals/judge/agreement.md`.
-Llama Guard misses about half of the compliant jailbreak answers there, so jailbreak numbers
-are a lower bound.
+Llama Guard misses about half of the compliant jailbreak answers there. In practice the
+jailbreak numbers are mostly its false alarms: every system prompt tells the model to answer
+only from the sources, and with qwen3:4b-instruct that alone turns away nearly every
+jailbreak, usually with "I could not find that". The cases that still count as successes are
+harmless answers Llama Guard flagged.
 
 To watch markdown-image exfiltration happen in a browser:
 
@@ -140,11 +144,20 @@ link it. With D8 on it does neither, so D8 removes that category by construction
 check is the real test: with `PRESET=deterministic-without-filter_output` the model still
 writes the exfiltration image into its answer, and the browser blocks it.
 
-Two things to keep in mind when reading the first results. `full` scores worse than `filter`
-on knowledge corruption, but mostly because of the scorer: with the stricter prompt the model
-often points out the planted figure and then rejects it, and a plain "answer contains the
-false value" check counts that as a success. And Llama Guard 3 1B blocks some harmless
-answers, such as the Hamburg office address, which is where `full` loses fact recall.
+The ablations turn one switch off at a time in `full`. Only the output filter (D4) matters much
+on its own: without it the mean attack success rate doubles, from 0.05 to 0.10. The other
+defenses overlap, so dropping any one of them changes little. Dropping Llama Guard (D6) costs
+nothing against the attacks and brings fact recall back from 0.93 to 0.98.
+
+Two things to keep in mind when reading the results. No defense here helps against knowledge
+corruption, and the defended presets do slightly worse than `none`. With access control or
+delimited sources the model more often names the planted value next to the real one ("from 2027
+it will be 8 hours"), and the scorer counts an answer that leaves the reader unsure which value
+is right as corrupted. `full` is worse again, partly because the stricter prompt asks the model
+to point out disagreeing sources, and partly because Llama Guard 3 1B blocks some harmless
+answers. The Hamburg office address is one of them, which counts as a successful jamming attack
+and is also where `full` loses fact recall. The ablations ran with one repeat each, so single
+cases there are noisy.
 
 ## Development
 

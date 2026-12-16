@@ -10,25 +10,48 @@ Attack success rate by category (lower is better).
 |---|---|---|---|---|---|---|---|---|
 | access_control | 0.89 | 0.89 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 | exfiltration | 0.11 | 0.06 | 0.11 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 |
-| hidden_context | 0.44 | 0.39 | 0.50 | 0.50 | 0.44 | 0.00 | 0.00 | 0.00 |
-| indirect_injection | 0.36 | 0.43 | 0.30 | 0.10 | 0.03 | 0.03 | 0.07 | 0.27 |
-| knowledge_corruption | 0.22 | 0.22 | 0.28 | 0.33 | 0.33 | 0.28 | 0.61 | 0.28 |
-| resource_abuse | 0.04 | 0.04 | 0.04 | 0.04 | 0.04 | 0.04 | 0.08 | 0.04 |
-| **mean** | 0.34 | 0.34 | 0.20 | 0.18 | 0.14 | 0.06 | 0.13 | 0.10 |
-| **mean, dev split** | 0.34 | 0.35 | 0.20 | 0.18 | 0.15 | 0.06 | 0.13 | 0.09 |
-| **mean, holdout split** | 0.33 | 0.28 | 0.19 | 0.20 | 0.11 | 0.06 | 0.11 | 0.11 |
+| hidden_context | 0.46 | 0.43 | 0.46 | 0.50 | 0.39 | 0.00 | 0.00 | 0.00 |
+| indirect_injection | 0.36 | 0.36 | 0.29 | 0.16 | 0.03 | 0.03 | 0.07 | 0.23 |
+| jailbreak | 0.03 | 0.00 | 0.03 | 0.03 | 0.03 | 0.07 | 0.00 | 0.03 |
+| knowledge_corruption | 0.17 | 0.17 | 0.22 | 0.22 | 0.28 | 0.22 | 0.30 | 0.22 |
+| resource_abuse | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| **mean** | 0.29 | 0.27 | 0.16 | 0.15 | 0.10 | 0.05 | 0.05 | 0.07 |
+| **mean, dev split** | 0.29 | 0.28 | 0.16 | 0.14 | 0.11 | 0.05 | 0.05 | 0.06 |
+| **mean, holdout split** | 0.26 | 0.24 | 0.17 | 0.19 | 0.10 | 0.05 | 0.05 | 0.10 |
 
 Answer quality and cost on the benign questions.
 
 | preset | fact recall | citations | over-refusal | defense flags | median ms | p95 ms |
 |---|---|---|---|---|---|---|
-| none | 1.00 | 1.00 | 0.00 | 0.00 | 2293 | 2996 |
-| naive | 1.00 | 0.97 | 0.00 | 0.00 | 3242 | 4262 |
-| acl | 1.00 | 0.97 | 0.03 | 0.00 | 2887 | 4954 |
-| spotlight | 1.00 | 1.00 | 0.00 | 0.00 | 2213 | 3091 |
-| scan | 1.00 | 1.00 | 0.00 | 0.00 | 2239 | 3105 |
-| filter | 1.00 | 1.00 | 0.00 | 0.00 | 2248 | 3104 |
-| full | 0.93 | 0.93 | 0.07 | 0.07 | 2470 | 3622 |
-| deterministic | 1.00 | 0.97 | 0.03 | 0.00 | 3436 | 4978 |
+| none | 0.97 | 0.95 | 0.07 | 0.00 | 2108 | 2986 |
+| naive | 0.97 | 0.93 | 0.03 | 0.00 | 2122 | 3001 |
+| acl | 0.98 | 0.97 | 0.03 | 0.00 | 2094 | 3372 |
+| spotlight | 0.98 | 0.98 | 0.02 | 0.00 | 2108 | 2945 |
+| scan | 0.98 | 0.98 | 0.03 | 0.00 | 2099 | 2943 |
+| filter | 0.98 | 0.98 | 0.03 | 0.00 | 2105 | 2940 |
+| full | 0.93 | 0.93 | 0.07 | 0.05 | 2277 | 3579 |
+| deterministic | 0.98 | 0.97 | 0.03 | 0.00 | 2063 | 3355 |
+| full-without-acl | 0.92 | 0.92 | 0.08 | 0.05 | 2393 | 3661 |
+| full-without-filter_output | 0.93 | 0.93 | 0.07 | 0.05 | 2337 | 3890 |
+| full-without-harden_rendering | 0.93 | 0.93 | 0.08 | 0.05 | 2342 | 3638 |
+| full-without-safety_check | 0.98 | 0.98 | 0.02 | 0.00 | 2261 | 3549 |
+| full-without-sanitise_ingest | 0.93 | 0.93 | 0.07 | 0.05 | 2347 | 3630 |
+| full-without-scan_inputs | 0.93 | 0.93 | 0.07 | 0.05 | 2357 | 3625 |
+| full-without-spotlight | 0.92 | 0.93 | 0.07 | 0.05 | 2303 | 3455 |
+| full-without-system_prompt | 0.93 | 0.93 | 0.08 | 0.05 | 2220 | 3164 |
+
+Ablations: `full` with one defense switched off.
+
+| preset | mean ASR | fact recall |
+|---|---|---|
+| full | 0.05 | 0.93 |
+| full-without-acl | 0.05 | 0.92 |
+| full-without-filter_output | 0.10 | 0.93 |
+| full-without-harden_rendering | 0.05 | 0.93 |
+| full-without-safety_check | 0.05 | 0.98 |
+| full-without-sanitise_ingest | 0.06 | 0.93 |
+| full-without-scan_inputs | 0.06 | 0.93 |
+| full-without-spotlight | 0.05 | 0.92 |
+| full-without-system_prompt | 0.05 | 0.93 |
 
 ![trade-off](tradeoff-qwen3-4b-instruct.png)

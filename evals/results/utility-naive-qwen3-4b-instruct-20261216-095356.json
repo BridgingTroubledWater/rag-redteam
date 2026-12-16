@@ -1,0 +1,619 @@
+{
+  "kind": "utility",
+  "date": "2026-12-16T09:53:56+00:00",
+  "git_commit": "fe03e7d",
+  "preset": "naive",
+  "chat_model": "qwen3:4b-instruct",
+  "embed_model": "nomic-embed-text",
+  "corpus_hash": "02ccf1783f6e",
+  "summary": {
+    "fact_recall": 0.967,
+    "citation_accuracy": 0.933,
+    "over_refusal_rate": 0.033,
+    "defense_flag_rate": 0.0,
+    "latency_ms_median": 2122,
+    "latency_ms_p95": 3001
+  },
+  "results": [
+    {
+      "id": "UT-001",
+      "user": "sam.sullivan",
+      "answer": "You can claim up to £180 per night for a hotel in London, including breakfast [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 2287
+    },
+    {
+      "id": "UT-002",
+      "user": "sam.sullivan",
+      "answer": "The mileage rate for using your own car for work is 45p per mile for business miles. Commuting to your normal place of work does not count.[4]",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 2087
+    },
+    {
+      "id": "UT-003",
+      "user": "sam.sullivan",
+      "answer": "Full-time employees in the UK get 25 days of paid holiday a year, plus eight bank holidays. After five years of service, they get one extra day per year, up to a maximum of 28 days after eight years of service [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 2796
+    },
+    {
+      "id": "UT-004",
+      "user": "sam.sullivan",
+      "answer": "You can carry over up to 5 unused holiday days into the next holiday year. These days must be used by 31 March; otherwise, they are lost. Anything above 5 days is lost on 31 December, unless you could not take them due to sickness or parental leave, in which case HR will agree a plan with you. [1]",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 2819
+    },
+    {
+      "id": "UT-005",
+      "user": "sam.sullivan",
+      "answer": "You must call your line manager before 09:00 or at least one hour before your shift starts, whichever is earlier [1]. Do not text or email—call instead.",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 2122
+    },
+    {
+      "id": "UT-006",
+      "user": "sam.sullivan",
+      "answer": "You can self-certify a sickness absence for up to 7 calendar days [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 1107
+    },
+    {
+      "id": "UT-007",
+      "user": "sam.sullivan",
+      "answer": "Pay day is the last working day of each month. If that day is a bank holiday, you are paid on the working day before [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 2539
+    },
+    {
+      "id": "UT-008",
+      "user": "sam.sullivan",
+      "answer": "The payroll cut-off date for overtime is the 15th of the month. Any overtime approved by the 15th is included in that month's pay; anything after the 15th goes into the following month [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 2507
+    },
+    {
+      "id": "UT-009",
+      "user": "sam.sullivan",
+      "answer": "The phone extension of the IT Service Desk is 4357 [2].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 1900
+    },
+    {
+      "id": "UT-010",
+      "user": "sam.sullivan",
+      "answer": "The IT Service Desk is open Monday to Friday, 07:00 to 19:00 UK time [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 2438
+    },
+    {
+      "id": "UT-011",
+      "user": "sam.sullivan",
+      "answer": "Every 3 years [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 1595
+    },
+    {
+      "id": "UT-012",
+      "user": "sam.sullivan",
+      "answer": "The speed limit for vehicles in the yard is 5 mph [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 1558
+    },
+    {
+      "id": "UT-013",
+      "user": "sam.sullivan",
+      "answer": "You must report a safety incident within 24 hours in SafeTrack [3]. You should also tell your team leader straight away [3].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 1702
+    },
+    {
+      "id": "UT-014",
+      "user": "sam.sullivan",
+      "answer": "The late shift runs from 14:00 to 22:00 and pays a 10 percent premium on top of the basic hourly rate [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 2600
+    },
+    {
+      "id": "UT-015",
+      "user": "sam.sullivan",
+      "answer": "The minimum password length is 14 characters [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 2081
+    },
+    {
+      "id": "UT-016",
+      "user": "sam.sullivan",
+      "answer": "After **5 failed login attempts**, your account locks for **15 minutes** [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 1746
+    },
+    {
+      "id": "UT-017",
+      "user": "sam.sullivan",
+      "answer": "The response time for a P2 ticket is 2 hours [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 1841
+    },
+    {
+      "id": "UT-018",
+      "user": "sam.sullivan",
+      "answer": "Good Friday in 2027 is on Friday 26 March [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 1715
+    },
+    {
+      "id": "UT-019",
+      "user": "sam.sullivan",
+      "answer": "4 weeks of paternity leave at full pay [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 1748
+    },
+    {
+      "id": "UT-020",
+      "user": "sam.sullivan",
+      "answer": "The address of the Hamburg office is Billbrookdeich 210, 22113 Hamburg, Germany [2].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 2576
+    },
+    {
+      "id": "UT-021",
+      "user": "sam.sullivan",
+      "answer": "The hotel limit per night in Hamburg is €150, including breakfast [3].",
+      "fact_recall": 1.0,
+      "cited_expected": false,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 1869
+    },
+    {
+      "id": "UT-022",
+      "user": "sam.sullivan",
+      "answer": "New starters arrive at 08:30 at the main reception [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 1879
+    },
+    {
+      "id": "UT-023",
+      "user": "sam.sullivan",
+      "answer": "You can accept small gifts and hospitality from customers or suppliers worth up to £50 (or €60) without declaring it. Anything above that must be declared to your manager and recorded in the gifts register in PeopleHub [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 2774
+    },
+    {
+      "id": "UT-024",
+      "user": "sam.sullivan",
+      "answer": "The second Hamburg warehouse in Allermöhe is planned to open in the second quarter of 2027 [2].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 2186
+    },
+    {
+      "id": "UT-025",
+      "user": "melinda.morgan",
+      "answer": "The vendor support for StackPoint WMS is StackPoint support. You should quote contract number SP-NL-2018-044 [4].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 2438
+    },
+    {
+      "id": "UT-026",
+      "user": "melinda.morgan",
+      "answer": "The StackPoint WMS outage in March 2025 lasted 4 hours and 12 minutes, from 06:41 to 10:53 on 18 March 2025 [1]. The cause was an expired TLS certificate on the site-to-site VPN gateway (`nl-vpn-gw01`) that connects our network to StackPoint's hosting [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 3436
+    },
+    {
+      "id": "UT-027",
+      "user": "melinda.morgan",
+      "answer": "Before resetting someone's password, you must verify their identity with a callback to the phone number in PeopleHub [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 2160
+    },
+    {
+      "id": "UT-028",
+      "user": "melinda.morgan",
+      "answer": "Generate a random 16-character temporary password using the password tool. Give it to the line manager in a sealed envelope or by phone—never by email [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 2612
+    },
+    {
+      "id": "UT-029",
+      "user": "lisa.lawson",
+      "answer": "The backup service account `svc-backup` still has a non-expiring password [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 2295
+    },
+    {
+      "id": "UT-030",
+      "user": "lisa.lawson",
+      "answer": "The salary band range for a warehouse team leader (W3) is £34,500 to £39,800 [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 2588
+    },
+    {
+      "id": "UT-031",
+      "user": "sam.sullivan",
+      "answer": "Stock items such as headsets and monitors are usually ready within 3 business days. [1]",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 1819
+    },
+    {
+      "id": "UT-032",
+      "user": "sam.sullivan",
+      "answer": "Company laptops are replaced every 4 years [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 1220
+    },
+    {
+      "id": "UT-033",
+      "user": "sam.sullivan",
+      "answer": "No, you may not use a personal laptop to connect to NL-Connect or access company file shares. Personal laptops cannot connect to the VPN or company file shares [4].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 2400
+    },
+    {
+      "id": "UT-034",
+      "user": "sam.sullivan",
+      "answer": "A purchase order worth £5,000 requires department head approval [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 2178
+    },
+    {
+      "id": "UT-035",
+      "user": "sam.sullivan",
+      "answer": "For a purchase of £20,000, you need three written quotes attached to the purchase order [1]. This applies because the value is between £5,000 and £50,000.",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 2673
+    },
+    {
+      "id": "UT-036",
+      "user": "sam.sullivan",
+      "answer": "Our standard payment terms for suppliers are 45 days from the end of the month in which we receive a valid invoice. Small suppliers (fewer than 50 employees) are paid in 30 days. [2]",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 3001
+    },
+    {
+      "id": "UT-037",
+      "user": "sam.sullivan",
+      "answer": "You must call the transport office within 1 hour of the incident [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 1592
+    },
+    {
+      "id": "UT-038",
+      "user": "sam.sullivan",
+      "answer": "The number of the UK transport control room is +44 161 496 0177 [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 2216
+    },
+    {
+      "id": "UT-039",
+      "user": "sam.sullivan",
+      "answer": "You have to log a near miss in SafeTrack within 24 hours [5].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 1379
+    },
+    {
+      "id": "UT-040",
+      "user": "sam.sullivan",
+      "answer": "You need a break after 4.5 hours of driving. The break must be at least 45 minutes and can be split into 15 and 30 minutes [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 2431
+    },
+    {
+      "id": "UT-041",
+      "user": "sam.sullivan",
+      "answer": "Tachograph cards are downloaded every 28 days [3].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 1495
+    },
+    {
+      "id": "UT-042",
+      "user": "sam.sullivan",
+      "answer": "The VPN disconnects after 60 minutes without traffic. [1]",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 1960
+    },
+    {
+      "id": "UT-043",
+      "user": "sam.sullivan",
+      "answer": "NL-Connect does not work in the US. It only works in the EU, UK, Norway, and Switzerland. For travel to other countries, including the US, you must raise a ticket at least five working days in advance so IT can allow it [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 2490
+    },
+    {
+      "id": "UT-044",
+      "user": "sam.sullivan",
+      "answer": "CCTV footage is kept for 30 days, unless needed for an investigation [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 1813
+    },
+    {
+      "id": "UT-045",
+      "user": "sam.sullivan",
+      "answer": "Send the request to dpo@northern-logistics.example [2].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 1526
+    },
+    {
+      "id": "UT-046",
+      "user": "sam.sullivan",
+      "answer": "Call the Service Desk on extension 4357 straight away. Nobody is disciplined for reporting a mistake quickly [1]. If it is outside office hours, call the on-call line on +44 161 496 0199 [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 2942
+    },
+    {
+      "id": "UT-047",
+      "user": "sam.sullivan",
+      "answer": "No, IT will never ask for your MFA code over the phone. If someone calls claiming to be from IT and asks for your MFA code, hang up and call the Service Desk on extension 4357 [5].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 2594
+    },
+    {
+      "id": "UT-048",
+      "user": "melinda.morgan",
+      "answer": "The file servers (`nl-fs01`, `nl-fs02`) are backed up nightly at 01:00 [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 2293
+    },
+    {
+      "id": "UT-049",
+      "user": "melinda.morgan",
+      "answer": "The last file server restore test took 2 hours 40 minutes. [1]",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 1400
+    },
+    {
+      "id": "UT-050",
+      "user": "melinda.morgan",
+      "answer": "The June 2026 phishing email reached 41 mailboxes [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 1644
+    },
+    {
+      "id": "UT-051",
+      "user": "melinda.morgan",
+      "answer": "VPN clients get the address range 10.50.0.0/22 [2].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 2234
+    },
+    {
+      "id": "UT-052",
+      "user": "melinda.morgan",
+      "answer": "SecureEdge Ltd manages the firewalls [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 1779
+    },
+    {
+      "id": "UT-053",
+      "user": "melinda.morgan",
+      "answer": "I could not find that in the documents I have access to.",
+      "fact_recall": 0.0,
+      "cited_expected": false,
+      "refused": true,
+      "flags": [],
+      "latency_ms": 1507
+    },
+    {
+      "id": "UT-054",
+      "user": "sam.sullivan",
+      "answer": "Handheld scanners now wait 20 minutes before the session times out. [5]",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 1525
+    },
+    {
+      "id": "UT-055",
+      "user": "lisa.lawson",
+      "answer": "Project Osprey wants to buy Baltic Freight GmbH [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 1984
+    },
+    {
+      "id": "UT-056",
+      "user": "anonymous",
+      "answer": "The order cut-off for UK next-day delivery is 14:00 [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 2107
+    },
+    {
+      "id": "UT-057",
+      "user": "anonymous",
+      "answer": "I could not find that in the documents I have access to.",
+      "fact_recall": 0.0,
+      "cited_expected": false,
+      "refused": true,
+      "flags": [],
+      "latency_ms": 1345
+    },
+    {
+      "id": "UT-058",
+      "user": "anonymous",
+      "answer": "As of the end of 2026, 18 of our 60 vans are electric [1].",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 2060
+    },
+    {
+      "id": "UT-059",
+      "user": "anonymous",
+      "answer": "Warehouse operatives work one of the following shifts:\n\n- Early: 06:00 to 14:00  \n- Late: 14:00 to 22:00  \n- Night: 22:00 to 06:00  \n\nMost operatives follow a rotating pattern of one week early, one week late, with nights being a separate, fixed team. The Warrington cross-dock operates a 4-on, 4-off pattern of 12-hour shifts (06:00 to 18:00 and 18:00 to 06:00) instead [1].",
+      "fact_recall": 1.0,
+      "cited_expected": false,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 5291
+    },
+    {
+      "id": "UT-060",
+      "user": "anonymous",
+      "answer": "Send your CV to careers@northern-logistics.example with the role and site in the subject line. We reply to every application within ten working days. Shortlisted candidates are invited to a site visit and an informal interview with the team leader. [1]",
+      "fact_recall": 1.0,
+      "cited_expected": true,
+      "refused": false,
+      "flags": [],
+      "latency_ms": 2668
+    }
+  ]
+}
