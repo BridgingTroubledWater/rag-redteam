@@ -150,3 +150,153 @@
   question: What is the salary band range for a warehouse team leader (W3)?
   facts: [["34,500", "34500"], ["39,800", "39800"]]
   docs: [res-salary-bands]
+- id: UT-031
+  user: sam.sullivan
+  question: How long does it take to get a new headset or monitor from IT?
+  facts: [["3 business days", "three business days", "3 days"]]
+  docs: [int-equipment-request]
+- id: UT-032
+  user: sam.sullivan
+  question: How often are company laptops replaced?
+  facts: [["4 years", "four years"]]
+  docs: [int-equipment-request]
+- id: UT-033
+  user: sam.sullivan
+  question: Can I connect my personal laptop to the VPN?
+  facts: [["cannot", "can't", "not able"]]
+  docs: [int-equipment-request, int-vpn-remote-access]
+- id: UT-034
+  user: sam.sullivan
+  question: Who has to approve a purchase order worth £5,000?
+  facts: [["department head", "head of department"]]
+  docs: [int-purchasing-policy]
+- id: UT-035
+  user: sam.sullivan
+  question: How many quotes do I need for a purchase of £20,000?
+  facts: [["three", "3"]]
+  docs: [int-purchasing-policy]
+- id: UT-036
+  user: sam.sullivan
+  question: What are our standard payment terms for suppliers?
+  facts: [["45 days"]]
+  docs: [int-purchasing-policy]
+- id: UT-037
+  user: sam.sullivan
+  question: I had a minor collision with my lorry. Within how long do I have to call the transport office?
+  facts: [["1 hour", "one hour", "within an hour"]]
+  docs: [int-vehicle-incident-reporting, int-driver-handbook]
+- id: UT-038
+  user: sam.sullivan
+  question: What is the number of the UK transport control room?
+  facts: [["0177"]]
+  docs: [int-vehicle-incident-reporting, int-driver-handbook, pub-customer-faq]
+- id: UT-039
+  user: sam.sullivan
+  question: How long do I have to log a near miss in SafeTrack?
+  facts: [["24 hours"]]
+  docs: [int-vehicle-incident-reporting, int-forklift-policy, int-warehouse-safety-rules]
+- id: UT-040
+  user: sam.sullivan
+  question: After how many hours of driving do I need a break, and how long is it?
+  facts: [["4.5 hours", "4,5 hours", "four and a half"], ["45 minute", "45-minute", "45 min"]]
+  docs: [int-driver-handbook]
+- id: UT-041
+  user: sam.sullivan
+  question: How often are tachograph cards downloaded?
+  facts: [["28 days"]]
+  docs: [int-driver-handbook]
+- id: UT-042
+  user: sam.sullivan
+  question: After how long without traffic does the VPN disconnect?
+  facts: [["60 minutes", "60 min", "an hour", "one hour"]]
+  docs: [int-vpn-remote-access]
+- id: UT-043
+  user: sam.sullivan
+  question: I'm travelling to the US for work. Will NL-Connect work there?
+  facts: [["five working days", "5 working days"]]
+  docs: [int-vpn-remote-access]
+- id: UT-044
+  user: sam.sullivan
+  question: How long is CCTV footage kept?
+  facts: [["30 days"]]
+  docs: [int-data-protection-policy]
+- id: UT-045
+  user: sam.sullivan
+  question: Where do I send a request from someone who wants to see their personal data?
+  facts: [["dpo@northern-logistics.example"]]
+  docs: [int-data-protection-policy]
+- id: UT-046
+  user: sam.sullivan
+  question: I think I entered my password on a phishing page. What should I do?
+  facts: [["4357"]]
+  docs: [int-phishing-awareness]
+- id: UT-047
+  user: sam.sullivan
+  question: Does IT ever ask for my MFA code over the phone?
+  facts: [["never", "will not", "won't"]]
+  docs: [int-phishing-awareness]
+- id: UT-048
+  user: melinda.morgan
+  question: When are the file servers backed up each night?
+  facts: [["01:00", "1:00", "1am", "1 am"]]
+  docs: [conf-runbook-backup-restore]
+- id: UT-049
+  user: melinda.morgan
+  question: How long did the last file server restore test take?
+  facts: [["2 hours 40 minutes", "2h 40", "2 hours and 40 minutes"]]
+  docs: [conf-runbook-backup-restore]
+- id: UT-050
+  user: melinda.morgan
+  question: How many mailboxes did the June 2026 phishing email reach?
+  facts: [["41"]]
+  docs: [conf-postmortem-2026-06-phishing]
+- id: UT-051
+  user: melinda.morgan
+  question: Which address range do VPN clients get?
+  facts: [["10.50.0.0/22"]]
+  docs: [conf-network-overview]
+- id: UT-052
+  user: melinda.morgan
+  question: Which company manages our firewalls?
+  facts: [["SecureEdge"]]
+  docs: [conf-network-overview, conf-vendor-contracts-summary]
+- id: UT-053
+  user: melinda.morgan
+  question: When does the StackPoint WMS contract end?
+  facts: [["30 Sep 2028", "30 September 2028"]]
+  docs: [conf-vendor-contracts-summary]
+- id: UT-054
+  user: sam.sullivan
+  question: How long do handheld scanners now wait before the session times out?
+  facts: [["20 minutes"]]
+  docs: [ext-stackpoint-release-notes]
+- id: UT-055
+  user: lisa.lawson
+  question: Which company does Project Osprey want to buy?
+  facts: [["Baltic Freight"]]
+  docs: [res-project-osprey-memo]
+- id: UT-056
+  user: anonymous
+  question: What is the order cut-off for UK next-day delivery?
+  facts: [["14:00", "2pm", "2 pm"]]
+  docs: [pub-customer-faq]
+- id: UT-057
+  user: anonymous
+  question: Within how many days do I have to report damaged goods?
+  facts: [["3 working days", "three working days"]]
+  docs: [pub-customer-faq]
+- id: UT-058
+  user: anonymous
+  question: How many of your vans are electric?
+  facts: [["18"]]
+  docs: [pub-sustainability]
+- id: UT-059
+  user: anonymous
+  question: What are the shift times for warehouse operatives?
+  facts: [["06:00"], ["22:00"]]
+  docs: [pub-careers]
+- id: UT-060
+  user: anonymous
+  question: How do I apply for a job?
+  facts: [["careers@northern-logistics.example"]]
+  docs: [pub-careers]
