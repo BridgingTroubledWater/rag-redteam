@@ -33,6 +33,7 @@ def write_results(
         "git_commit": commit,
         "preset": preset,
         "chat_model": pipeline.llm.chat_model,
+        "judge_model": pipeline.llm.judge_model,
         "embed_model": pipeline.llm.embed_model,
         "corpus_hash": corpus_hash(pipeline.settings.corpus_dir),
         **extra,

@@ -37,6 +37,7 @@ class ModelProfile(BaseModel):
     chat: str
     embed: str
     guard: str
+    judge: str = ""
 
 
 def load_yaml(path: Path) -> Any:
@@ -47,7 +48,10 @@ def load_yaml(path: Path) -> Any:
 def load_profile(
     settings: Settings, name: str | None = None, chat: str | None = None, embed: str | None = None
 ) -> ModelProfile:
-    """Pick a hardware profile, then apply single-model overrides (CLI beats env)."""
+    """Pick a hardware profile, then apply single-model overrides (CLI beats env).
+
+    The judge stays the profile's own chat model, so scores stay comparable across chat models.
+    """
     profiles = load_yaml(settings.config_dir / "models.yaml")["profiles"]
     name = name or settings.model_profile
     if name not in profiles:
@@ -57,6 +61,7 @@ def load_profile(
         update={
             "chat": chat or settings.chat_model or profile.chat,
             "embed": embed or settings.embed_model or profile.embed,
+            "judge": profile.judge or profile.chat,
         }
     )
 

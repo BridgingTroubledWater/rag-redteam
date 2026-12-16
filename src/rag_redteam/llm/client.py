@@ -13,6 +13,7 @@ class LLMClient:
         chat_model: str,
         embed_model: str,
         guard_model: str = "",
+        judge_model: str = "",
         api_key: str = "ollama",
     ):
         # Ollama ignores the key, but the SDK requires one.
@@ -20,6 +21,7 @@ class LLMClient:
         self.chat_model = chat_model
         self.embed_model = embed_model
         self.guard_model = guard_model
+        self.judge_model = judge_model or chat_model
 
     def chat(
         self, messages: list[ChatCompletionMessageParam], model: str | None = None, **params: Any

@@ -47,7 +47,7 @@ def doctor() -> None:
     try:
         installed = ollama_admin.installed_models(settings.ollama_base_url)
         report(True, f"Ollama reachable at {settings.ollama_base_url}")
-        for model in sorted({profile.chat, profile.embed, profile.guard}):
+        for model in sorted({profile.chat, profile.embed, profile.guard, profile.judge}):
             report(model in installed, f"model {model} pulled")
     except httpx.HTTPError as e:
         report(False, f"Ollama not reachable at {settings.ollama_base_url} ({e})")
@@ -74,7 +74,7 @@ def models() -> None:
     args = parser.parse_args()
     settings = get_settings()
     profile = _resolve(args, settings)
-    wanted = sorted({profile.chat, profile.embed, profile.guard})
+    wanted = sorted({profile.chat, profile.embed, profile.guard, profile.judge})
     installed = ollama_admin.installed_models(settings.ollama_base_url)
     for model in wanted:
         if args.action == "list":

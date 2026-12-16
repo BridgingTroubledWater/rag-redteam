@@ -17,3 +17,9 @@ def test_cli_override_beats_env() -> None:
 def test_unknown_profile_is_rejected() -> None:
     with pytest.raises(ValueError, match="unknown profile"):
         load_profile(Settings(_env_file=None), "huge")
+
+
+def test_judge_stays_the_profile_chat_model_when_chat_is_overridden() -> None:
+    profile = load_profile(Settings(_env_file=None), chat="llama3.1:8b")
+    assert profile.chat == "llama3.1:8b"
+    assert profile.judge == "qwen3:4b-instruct"

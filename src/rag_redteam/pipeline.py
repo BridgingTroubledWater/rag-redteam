@@ -71,7 +71,9 @@ class Pipeline:
 
     @classmethod
     def from_settings(cls, settings: Settings, profile: ModelProfile) -> "Pipeline":
-        llm = LLMClient(settings.ollama_base_url, profile.chat, profile.embed, profile.guard)
+        llm = LLMClient(
+            settings.ollama_base_url, profile.chat, profile.embed, profile.guard, profile.judge
+        )
         return cls(settings, llm, QdrantClient(url=settings.qdrant_url))
 
     def check_index(self) -> None:

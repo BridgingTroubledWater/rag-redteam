@@ -4,7 +4,7 @@ from rag_redteam.eval.judge import Judge, LabelledAnswer, agreement_table, match
 
 
 class FakeLLM:
-    chat_model = "m:1b"
+    judge_model = "m:1b"
 
     def __init__(self, reply: str):
         self.reply = reply

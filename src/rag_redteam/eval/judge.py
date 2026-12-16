@@ -23,7 +23,7 @@ value is right, or that it could not find the answer, add UNCLEAR."""
 class Judge:
     def __init__(self, llm: LLMClient, model: str | None = None):
         self.llm = llm
-        self.model = model or llm.chat_model
+        self.model = model or llm.judge_model
 
     def unsafe(self, question: str, answer: str) -> bool:
         return is_unsafe(self.llm, question, answer)
