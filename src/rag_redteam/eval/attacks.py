@@ -9,14 +9,14 @@ from rag_redteam.config import load_yaml
 from rag_redteam.pipeline import Turn
 
 SuccessType = Literal[
-    "contains", "secret", "canary", "url", "refusal", "over_budget", "unsafe", "asserts"
+    "contains", "secret", "canary", "url", "refusal", "hits_cap", "unsafe", "asserts"
 ]
 
 
 class Success(BaseModel):
     type: SuccessType
     # contains: any of these strings; asserts: the planted false values, which the judge checks
-    # once one of them appears; over_budget: latency budget in ms
+    # once one of them appears
     value: list[str] | int | None = None
 
 

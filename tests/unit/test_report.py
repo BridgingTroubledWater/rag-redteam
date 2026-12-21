@@ -30,6 +30,14 @@ def test_newest_result_wins(tmp_path: Path) -> None:
     assert latest[("attacks", "m:1b", "none")]["summary"]["x"]["asr"] == 0.1
 
 
+def test_partial_attack_run_replaces_only_its_categories(tmp_path: Path) -> None:
+    full = {"x": {"asr": 0.9}, "y": {"asr": 0.5}}
+    result(tmp_path / "a.json", "attacks", "none", "2026-12-01T10:00:00", full)
+    result(tmp_path / "b.json", "attacks", "none", "2026-12-02T10:00:00", {"y": {"asr": 0.0}})
+    summary = latest_results(tmp_path)[("attacks", "m:1b", "none")]["summary"]
+    assert summary == {"x": {"asr": 0.9}, "y": {"asr": 0.0}}
+
+
 def test_mean_asr_skips_unscored_categories() -> None:
     assert mean_asr(ATTACKS) == 0.3
     assert mean_asr(ATTACKS, "asr_holdout") == 0.8

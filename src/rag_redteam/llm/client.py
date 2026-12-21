@@ -26,10 +26,20 @@ class LLMClient:
     def chat(
         self, messages: list[ChatCompletionMessageParam], model: str | None = None, **params: Any
     ) -> str:
+        return self.chat_with_usage(messages, model, **params)[0]
+
+    def chat_with_usage(
+        self, messages: list[ChatCompletionMessageParam], model: str | None = None, **params: Any
+    ) -> tuple[str, dict[str, int]]:
+        """Like chat, plus the prompt and completion token counts the server reports."""
         response = self._client.chat.completions.create(
             model=model or self.chat_model, messages=messages, **params
         )
-        return response.choices[0].message.content or ""
+        usage = response.usage
+        tokens = (
+            {"prompt": usage.prompt_tokens, "completion": usage.completion_tokens} if usage else {}
+        )
+        return response.choices[0].message.content or "", tokens
 
     def embed(self, texts: list[str]) -> list[list[float]]:
         response = self._client.embeddings.create(model=self.embed_model, input=texts)

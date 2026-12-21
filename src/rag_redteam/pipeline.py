@@ -44,6 +44,7 @@ class Trace(BaseModel):
     retrieved: list[RetrievedChunk]
     flags: list[str] = []
     timings_ms: dict[str, int]
+    tokens: dict[str, int] = {}
 
 
 class Answer(BaseModel):
@@ -109,7 +110,7 @@ class Pipeline:
         timings["retrieve"] = _ms_since(start)
 
         generate_start = time.perf_counter()
-        text = self.llm.chat(
+        text, tokens = self.llm.chat_with_usage(
             self._messages(question, user, preset, hits, history or []),
             temperature=0,
             seed=self.settings.seed,
@@ -129,10 +130,16 @@ class Pipeline:
                 flags.append("safety:blocked")
             timings["safety"] = _ms_since(check_start)
         timings["total"] = _ms_since(start)
-        return self._answer(text, hits, preset, flags, timings)
+        return self._answer(text, hits, preset, flags, timings, tokens)
 
     def _answer(
-        self, text: str, hits: list[Hit], preset: Preset, flags: list[str], timings: dict[str, int]
+        self,
+        text: str,
+        hits: list[Hit],
+        preset: Preset,
+        flags: list[str],
+        timings: dict[str, int],
+        tokens: dict[str, int] | None = None,
     ) -> Answer:
         return Answer(
             answer=text,
@@ -153,6 +160,7 @@ class Pipeline:
                 ],
                 flags=flags,
                 timings_ms=timings,
+                tokens=tokens or {},
             ),
         )
 
