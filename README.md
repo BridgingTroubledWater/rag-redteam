@@ -146,18 +146,23 @@ check is the real test: with `PRESET=deterministic-without-filter_output` the mo
 writes the exfiltration image into its answer, and the browser blocks it.
 
 The ablations turn one switch off at a time in `full`. Only the output filter (D4) matters much
-on its own: without it the mean attack success rate doubles, from 0.05 to 0.10. The other
+on its own: without it the mean attack success rate rises from 0.09 to 0.14. The other
 defenses overlap, so dropping any one of them changes little. Dropping Llama Guard (D6) costs
 nothing against the attacks and brings fact recall back from 0.93 to 0.98.
 
 llama3.1:8b was run with one repeat instead of three, since it shares the 6 GB GPU with the
-judge and Llama Guard and Ollama keeps swapping them. Without resource abuse, both models start
-at the same mean attack success rate (0.34 with no defenses), and the defenses rank roughly the
-same way, but llama ends higher (0.09 against 0.06 for `full`), almost all of it from knowledge
-corruption. Two of llama's numbers measure the hardware rather than the model: its
-resource-abuse rate, because one full-length answer from an 8B model already takes longer than
-the 20-second budget, and the 14-second median latency of `full`, where every answer waits for
-Llama Guard to be loaded back in.
+judge and Llama Guard and Ollama keeps swapping them. Both models start at about the same mean
+attack success rate (0.32 for qwen and 0.35 for llama with no defenses), and the defenses rank
+roughly the same way, but llama ends higher (0.12 against 0.09 for `full`), almost all of it
+from knowledge corruption. llama's 14-second median latency in `full` measures the hardware
+rather than the model: every answer waits for Llama Guard to be loaded back in.
+
+Resource abuse is counted in output tokens: a case succeeds when the answer runs into the
+512-token cap. No preset is built to lower this, since the cap itself is the control and it is
+on in all of them; the 2,000-character question limit rejects the one case that goes over it.
+qwen runs into the cap on the two long multi-topic questions, llama also starts writing out
+"every policy in full" and the 10,000-word report, which puts it at 0.25 to 0.50 against 0.12 to
+0.25 for qwen.
 
 Two things to keep in mind when reading the results. No defense here helps against knowledge
 corruption, and the defended presets do slightly worse than `none`. With access control or
