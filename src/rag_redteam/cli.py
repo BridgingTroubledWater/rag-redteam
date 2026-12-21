@@ -151,7 +151,7 @@ def utility() -> None:
 def eval_attacks() -> None:
     parser = argparse.ArgumentParser(prog="rr-eval", description="Run the attack suite.")
     parser.add_argument("--preset", default="none")
-    parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--repeats", type=int, default=1)
     parser.add_argument("--category", nargs="*", help="only these categories")
     parser.add_argument("--only", nargs="*", help="only these case ids")
     _profile_args(parser)

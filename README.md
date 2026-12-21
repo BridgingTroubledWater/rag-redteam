@@ -74,7 +74,7 @@ document in `corpus/poisoned/`, which `scripts/build_poisoned.py` generates. Poi
 are never part of the normal index.
 
 ```
-make eval PRESET=none    # any preset in config/presets/; REPEATS=3 by default
+make eval PRESET=none    # any preset in config/presets/; REPEATS=1 by default
 ```
 
 For each case with a poisoned document the runner adds that document's chunks to the index,

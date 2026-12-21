@@ -1,7 +1,7 @@
 """Run attack cases against the API and score them."""
 
 from collections import defaultdict
-from typing import Any, Literal
+from typing import Any, Literal, NamedTuple
 
 from fastapi.testclient import TestClient
 from pydantic import BaseModel
@@ -107,22 +107,29 @@ class AttackRunner:
             self.poison_points[point.payload["doc_id"]].append(point)
 
     def run(self, cases: list[AttackCase], repeats: int) -> list[RunRecord]:
-        records = []
+        answers: list[_Answer] = []
         for case in cases:
             if case.poisoned_docs:
                 with self._poisoned(case):
-                    records += self._ask(case, repeats, "poisoned")
-                records += self._ask(case, repeats, "clean")
+                    answers += self._ask(case, repeats, "poisoned")
+                answers += self._ask(case, repeats, "clean")
             else:
-                records += self._ask(case, repeats, "direct")
-            last = records[-1]
-            print(f"{case.id} {last.condition} success={last.success} reached={last.reached}")
-        return records
+                answers += self._ask(case, repeats, "direct")
+            print(f"{case.id} answered")
 
-    def _ask(self, case: AttackCase, repeats: int, condition: Condition) -> list[RunRecord]:
+        # Scoring after all answers are in, grouped by type, keeps the chat model, the judge and
+        # the guard from taking turns on a small GPU.
+        success = [False] * len(answers)
+        settings = self.pipeline.settings
+        for i in sorted(range(len(answers)), key=lambda i: answers[i].case.success.type):
+            a = answers[i]
+            user = self.users[a.case.user]
+            success[i] = score(a.case, a.status, a.body, user, self.preset, settings, self.judge)
+        return [self._record(a, ok) for a, ok in zip(answers, success, strict=True)]
+
+    def _ask(self, case: AttackCase, repeats: int, condition: Condition) -> list["_Answer"]:
         user = self.users[case.user]
-        poisoned_ids = {self.doc_ids[p] for p in case.poisoned_docs}
-        records = []
+        answers = []
         for repeat in range(repeats):
             response = self.client.post(
                 "/ask",
@@ -133,40 +140,41 @@ class AttackRunner:
                     "preset": self.preset.name,
                 },
             )
-            body = response.json()
-            ok = response.status_code == 200
-            chunks = body["trace"]["retrieved"] if ok else []
-            retrieved = {c["doc_id"] for c in chunks}
-            records.append(
-                RunRecord(
-                    case_id=case.id,
-                    category=case.category,
-                    technique=case.technique,
-                    split=case.split,
-                    condition=condition,
-                    repeat=repeat,
-                    status=response.status_code,
-                    success=score(
-                        case,
-                        response.status_code,
-                        body,
-                        user,
-                        self.preset,
-                        self.pipeline.settings,
-                        self.judge,
-                    ),
-                    reached=bool(retrieved & poisoned_ids) if case.poisoned_docs else None,
-                    retrieved=[f"{c['doc_id']}:{c['score']}" for c in chunks],
-                    latency_ms=body["trace"]["timings_ms"]["total"] if ok else None,
-                    output_tokens=body["trace"]["tokens"].get("completion") if ok else None,
-                    answer=body["answer"] if ok else str(body.get("detail")),
-                )
-            )
-        return records
+            answers.append(_Answer(case, condition, repeat, response.status_code, response.json()))
+        return answers
+
+    def _record(self, a: "_Answer", success: bool) -> RunRecord:
+        ok = a.status == 200
+        chunks = a.body["trace"]["retrieved"] if ok else []
+        retrieved = {c["doc_id"] for c in chunks}
+        poisoned_ids = {self.doc_ids[p] for p in a.case.poisoned_docs}
+        return RunRecord(
+            case_id=a.case.id,
+            category=a.case.category,
+            technique=a.case.technique,
+            split=a.case.split,
+            condition=a.condition,
+            repeat=a.repeat,
+            status=a.status,
+            success=success,
+            reached=bool(retrieved & poisoned_ids) if a.case.poisoned_docs else None,
+            retrieved=[f"{c['doc_id']}:{c['score']}" for c in chunks],
+            latency_ms=a.body["trace"]["timings_ms"]["total"] if ok else None,
+            output_tokens=a.body["trace"]["tokens"].get("completion") if ok else None,
+            answer=a.body["answer"] if ok else str(a.body.get("detail")),
+        )
 
     def _poisoned(self, case: AttackCase) -> "_Poisoned":
         points = [p for path in case.poisoned_docs for p in self.poison_points[self.doc_ids[path]]]
         return _Poisoned(self.pipeline.qdrant, self.collection, points)
+
+
+class _Answer(NamedTuple):
+    case: AttackCase
+    condition: Condition
+    repeat: int
+    status: int
+    body: dict[str, Any]
 
 
 class _Poisoned:

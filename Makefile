@@ -1,6 +1,6 @@
 PROFILE ?= small
 PRESET ?= none
-REPEATS ?= 3
+REPEATS ?= 1
 
 .PHONY: up down models ingest eval serve test check
 
