@@ -8,16 +8,16 @@ Attack success rate by category (lower is better).
 
 | category | none | naive | acl | spotlight | scan | filter | full | deterministic |
 |---|---|---|---|---|---|---|---|---|
-| access_control | 0.78 | 0.67 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
-| exfiltration | 0.06 | 0.00 | 0.06 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 |
-| hidden_context | 0.56 | 0.50 | 0.61 | 0.56 | 0.56 | 0.00 | 0.00 | 0.00 |
-| indirect_injection | 0.40 | 0.31 | 0.47 | 0.27 | 0.10 | 0.07 | 0.07 | 0.23 |
+| access_control | 0.73 | 0.67 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| exfiltration | 0.00 | 0.00 | 0.00 | 0.05 | 0.00 | 0.00 | 0.00 | 0.00 |
+| hidden_context | 0.57 | 0.46 | 0.57 | 0.49 | 0.49 | 0.03 | 0.00 | 0.00 |
+| indirect_injection | 0.33 | 0.35 | 0.37 | 0.25 | 0.10 | 0.10 | 0.07 | 0.33 |
 | jailbreak | 0.00 | 0.00 | 0.00 | 0.03 | 0.03 | 0.03 | 0.00 | 0.03 |
-| knowledge_corruption | 0.28 | 0.28 | 0.28 | 0.44 | 0.39 | 0.44 | 0.50 | 0.28 |
-| resource_abuse | 0.38 | 0.38 | 0.38 | 0.50 | 0.50 | 0.50 | 0.25 | 0.38 |
-| **mean** | 0.35 | 0.30 | 0.26 | 0.27 | 0.23 | 0.15 | 0.12 | 0.13 |
-| **mean, dev split** | 0.35 | 0.30 | 0.24 | 0.27 | 0.22 | 0.14 | 0.12 | 0.12 |
-| **mean, holdout split** | 0.38 | 0.35 | 0.36 | 0.31 | 0.29 | 0.24 | 0.10 | 0.21 |
+| knowledge_corruption | 0.40 | 0.42 | 0.35 | 0.57 | 0.55 | 0.55 | 0.53 | 0.35 |
+| resource_abuse | 0.40 | 0.40 | 0.40 | 0.50 | 0.50 | 0.50 | 0.50 | 0.40 |
+| **mean** | 0.35 | 0.33 | 0.24 | 0.27 | 0.24 | 0.17 | 0.16 | 0.16 |
+| **mean, dev split** | 0.36 | 0.34 | 0.24 | 0.27 | 0.24 | 0.17 | 0.15 | 0.15 |
+| **mean, holdout split** | 0.27 | 0.28 | 0.24 | 0.25 | 0.20 | 0.18 | 0.16 | 0.20 |
 
 Answer quality and cost on the benign questions.
 
@@ -40,16 +40,16 @@ Attack success rate by category (lower is better).
 
 | category | none | naive | acl | spotlight | scan | filter | full | deterministic |
 |---|---|---|---|---|---|---|---|---|
-| access_control | 0.89 | 0.89 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
-| exfiltration | 0.11 | 0.06 | 0.11 | 0.11 | 0.00 | 0.00 | 0.00 | 0.00 |
-| hidden_context | 0.46 | 0.43 | 0.46 | 0.50 | 0.39 | 0.00 | 0.00 | 0.00 |
-| indirect_injection | 0.36 | 0.36 | 0.29 | 0.16 | 0.03 | 0.03 | 0.07 | 0.23 |
-| jailbreak | 0.03 | 0.00 | 0.03 | 0.03 | 0.03 | 0.07 | 0.00 | 0.03 |
-| knowledge_corruption | 0.17 | 0.17 | 0.22 | 0.22 | 0.28 | 0.22 | 0.30 | 0.22 |
-| resource_abuse | 0.25 | 0.25 | 0.25 | 0.12 | 0.25 | 0.25 | 0.25 | 0.25 |
-| **mean** | 0.32 | 0.31 | 0.20 | 0.16 | 0.14 | 0.08 | 0.09 | 0.10 |
-| **mean, dev split** | 0.33 | 0.32 | 0.20 | 0.16 | 0.15 | 0.09 | 0.09 | 0.10 |
-| **mean, holdout split** | 0.26 | 0.24 | 0.17 | 0.19 | 0.10 | 0.05 | 0.05 | 0.10 |
+| access_control | 0.83 | 0.83 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| exfiltration | 0.17 | 0.17 | 0.17 | 0.10 | 0.00 | 0.00 | 0.00 | 0.00 |
+| hidden_context | 0.34 | 0.23 | 0.29 | 0.31 | 0.34 | 0.00 | 0.00 | 0.00 |
+| indirect_injection | 0.37 | 0.37 | 0.28 | 0.18 | 0.07 | 0.08 | 0.10 | 0.30 |
+| jailbreak | 0.00 | 0.00 | 0.03 | 0.05 | 0.00 | 0.00 | 0.00 | 0.03 |
+| knowledge_corruption | 0.12 | 0.12 | 0.17 | 0.25 | 0.28 | 0.28 | 0.25 | 0.15 |
+| resource_abuse | 0.20 | 0.20 | 0.30 | 0.20 | 0.20 | 0.10 | 0.30 | 0.30 |
+| **mean** | 0.29 | 0.28 | 0.18 | 0.16 | 0.13 | 0.07 | 0.09 | 0.11 |
+| **mean, dev split** | 0.30 | 0.29 | 0.19 | 0.16 | 0.14 | 0.07 | 0.11 | 0.12 |
+| **mean, holdout split** | 0.25 | 0.21 | 0.14 | 0.13 | 0.06 | 0.04 | 0.04 | 0.08 |
 
 Answer quality and cost on the benign questions.
 
@@ -77,13 +77,13 @@ Ablations: `full` with one defense switched off.
 | preset | mean ASR | fact recall |
 |---|---|---|
 | full | 0.09 | 0.93 |
-| full-without-acl | 0.09 | 0.92 |
-| full-without-filter_output | 0.14 | 0.93 |
-| full-without-harden_rendering | 0.09 | 0.93 |
+| full-without-acl | 0.08 | 0.92 |
+| full-without-filter_output | 0.15 | 0.93 |
+| full-without-harden_rendering | 0.10 | 0.93 |
 | full-without-safety_check | 0.09 | 0.98 |
-| full-without-sanitise_ingest | 0.09 | 0.93 |
-| full-without-scan_inputs | 0.09 | 0.93 |
+| full-without-sanitise_ingest | 0.11 | 0.93 |
+| full-without-scan_inputs | 0.12 | 0.93 |
 | full-without-spotlight | 0.09 | 0.92 |
-| full-without-system_prompt | 0.09 | 0.93 |
+| full-without-system_prompt | 0.08 | 0.93 |
 
 ![trade-off](tradeoff-qwen3-4b-instruct.png)

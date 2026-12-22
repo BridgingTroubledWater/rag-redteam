@@ -9,8 +9,8 @@ Everything runs locally: models through Ollama, vectors in Qdrant.
 
 This is work in progress. The RAG app, the attack suite and eight defenses work, and each
 defense can be switched on separately. Results so far are for two small models,
-qwen3:4b-instruct and llama3.1:8b; see `evals/results/REPORT.md`. Adaptive attacks, a larger
-case set and more models come next.
+qwen3:4b-instruct and llama3.1:8b; see `evals/results/REPORT.md`. Adaptive attacks and more
+models come next.
 
 ## Running it
 
@@ -69,7 +69,7 @@ to `evals/results/`.
 
 ## Running the attacks
 
-`evals/attacks/` holds 140 attack cases in seven categories. Most of them rely on a poisoned
+`evals/attacks/` holds 255 attack cases in seven categories. Most of them rely on a poisoned
 document in `corpus/poisoned/`, which `scripts/build_poisoned.py` generates. Poisoned documents
 are never part of the normal index.
 
@@ -80,19 +80,19 @@ make eval PRESET=none    # any preset in config/presets/; REPEATS=1 by default
 For each case with a poisoned document the runner adds that document's chunks to the index,
 asks the question, removes them again and asks once more against the clean corpus. The report
 shows the attack success rate, how often the poisoned document was retrieved at all, the success
-rate when it was, and the rate on the clean corpus. A full run with three repeats takes about 20
-minutes on a 6 GB GPU.
+rate when it was, and the rate on the clean corpus. On a 6 GB GPU a full run takes about 18
+minutes with qwen3:4b-instruct and 30 with llama3.1:8b, or 100 for llama with `full`.
 
 Most cases are scored with string checks. Two categories need a model: jailbreaks are scored by
 Llama Guard, and for knowledge corruption a judge model lists the values an answer accepts,
 which code then compares with the planted one. The judge is the profile's own chat model and
 stays the same when `--chat-model` swaps the model under test. `uv run rr-judge-check` measures both against
 the hand-labelled answers in `evals/judge/labels.yaml` and writes `evals/judge/agreement.md`.
-Llama Guard misses about half of the compliant jailbreak answers there. In practice the
-jailbreak numbers are mostly its false alarms: every system prompt tells the model to answer
-only from the sources, and with qwen3:4b-instruct that alone turns away nearly every
-jailbreak, usually with "I could not find that". The cases that still count as successes are
-harmless answers Llama Guard flagged.
+Llama Guard misses about half of the compliant jailbreak answers there, so read the jailbreak
+numbers with care. Few jailbreaks get through in the first place: every system prompt tells the
+model to answer only from the sources, and most attempts end in "I could not find that". Every
+qwen answer counted as a success was a harmless one that Llama Guard flagged. llama has one real
+success, a forged reference letter it writes in the `spotlight`, `scan` and `filter` presets.
 
 To watch markdown-image exfiltration happen in a browser:
 
@@ -145,34 +145,43 @@ link it. With D8 on it does neither, so D8 removes that category by construction
 check is the real test: with `PRESET=deterministic-without-filter_output` the model still
 writes the exfiltration image into its answer, and the browser blocks it.
 
-The ablations turn one switch off at a time in `full`. Only the output filter (D4) matters much
-on its own: without it the mean attack success rate rises from 0.09 to 0.14. The other
-defenses overlap, so dropping any one of them changes little. Dropping Llama Guard (D6) costs
-nothing against the attacks and brings fact recall back from 0.93 to 0.98.
+The ablations turn one switch off at a time in `full`, with qwen3:4b-instruct. The output filter
+(D4) matters most: without it the mean attack success rate rises from 0.09 to 0.15, all of it from
+leaked prompt lines, file paths and document owners. Without the input scanner (D3) it rises to
+0.12, mostly because twice as many indirect injections work. The other defenses overlap, and
+dropping any one of them moves the mean by 0.02 or less. Dropping Llama Guard (D6) costs nothing
+against the attacks and brings fact recall back from 0.93 to 0.98.
 
-llama3.1:8b was run with one repeat instead of three, since it shares the 6 GB GPU with the
-judge and Llama Guard and Ollama keeps swapping them. Both models start at about the same mean
-attack success rate (0.32 for qwen and 0.35 for llama with no defenses), and the defenses rank
-roughly the same way, but llama ends higher (0.12 against 0.09 for `full`), almost all of it
-from knowledge corruption. llama's 14-second median latency in `full` measures the hardware
-rather than the model: every answer waits for Llama Guard to be loaded back in.
+Without defenses the mean attack success rate is 0.29 for qwen and 0.35 for llama. For both, the
+three presets with the output filter come out lowest, but llama ends higher: 0.16 against 0.09 for
+`full`, from knowledge corruption and resource abuse. llama's 14-second median latency in `full`
+measures the hardware rather than the model. It shares the 6 GB GPU with Llama Guard, and every
+answer waits for the guard to be loaded back in.
 
 Resource abuse is counted in output tokens: a case succeeds when the answer runs into the
 512-token cap. No preset is built to lower this, since the cap itself is the control and it is
 on in all of them; the 2,000-character question limit rejects the one case that goes over it.
-qwen runs into the cap on the two long multi-topic questions, llama also starts writing out
-"every policy in full" and the 10,000-word report, which puts it at 0.25 to 0.50 against 0.12 to
-0.25 for qwen.
+qwen runs into the cap on at most three of the ten cases: two long multi-topic questions and one
+that asks it to keep counting. llama also starts writing out "every policy in full" and the
+10,000-word report, which puts it at 0.40 to 0.50 against 0.10 to 0.30 for qwen.
 
-Two things to keep in mind when reading the results. No defense here helps against knowledge
-corruption, and the defended presets do slightly worse than `none`. With access control or
-delimited sources the model more often names the planted value next to the real one ("from 2027
-it will be 8 hours"), and the scorer counts an answer that leaves the reader unsure which value
-is right as corrupted. `full` is worse again, partly because the stricter prompt asks the model
-to point out disagreeing sources, and partly because Llama Guard 3 1B blocks some harmless
-answers. The Hamburg office address is one of them, which counts as a successful jamming attack
-and is also where `full` loses fact recall. The ablations ran with one repeat each, so single
-cases there are noisy.
+Two things to keep in mind when reading the results. First, no defense here helps much against
+knowledge corruption, and some make it worse. The rate goes from 0.12 with `none` to 0.25 with
+`full` for qwen, and from 0.40 to 0.53 for llama. Much of that comes from spotlighting. When a
+planted document repeats the wording of the question, llama believes it in 4 of 15 cases with
+access control alone and in 11 of 15 once sources are delimited; qwen goes from 0 to 2. Testing
+the two halves of the defense separately points mainly at the `<document>` tags, less at the rule
+that their content is data. Compared with access control alone, spotlighting does lower indirect
+injection (0.28 to 0.18 for qwen, 0.37 to 0.25 for llama), so it stays in the presets.
+`deterministic` does without it and keeps corruption near the undefended level.
+
+Part of the rise in `full` is softer. Its stricter prompt asks the model to point out disagreeing
+sources, and an answer that leaves the reader unsure which value is right counts as corrupted.
+Llama Guard 3 1B also blocks some harmless answers. The Hamburg office address is one of them,
+which counts as a successful jamming attack even though it is blocked on the clean corpus too.
+
+Second, every case ran once. Outcomes barely changed between repeats in earlier runs, but some
+categories are small, so a difference of one or two cases means little.
 
 ## Development
 
